@@ -1,0 +1,12 @@
+/* LUCID review copy (tools/build_review.py): room for the review bar (review.js) at the top of every page. The bar
+   and the comment panel live in their own shadow DOM; these are the only rules that touch the study's pages. */
+html.rv-on body { padding-top: 46px !important; }
+/* S: the conversation fills the window under the bar (chat.css sizes it to 100vh) */
+html.rv-on.chat-page body { padding-top: 0 !important; }
+html.rv-on.chat-page .lucid.chat { margin-top: 46px; }
+html.rv-on.chat-page .lucid.chat,
+html.rv-on.chat-page .lucid.chat > form,
+html.rv-on.chat-page .chat-shell { height: calc(100vh - 46px) !important; }
+@media (max-width: 1099px) { html.rv-on .facts { top: 104px !important; } }
+/* the open panel takes the right side on a wide screen, so the page stays readable beside it */
+@media (min-width: 1000px) { html.rv-on.rv-panel body { margin-right: 410px !important; } }
