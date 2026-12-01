@@ -6,10 +6,16 @@
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 /* the participant's page-design choice: blue, violet or green (21 Nov 2026: LUCID's own look, below; until then
-   lagoon was Life-year 1-5's teal). --guide-bg is Casey's bubble, a light tint of the accent */
-.theme-lagoon { --accent: #2f6db5; --accent-soft: #e8f0fa; --guide-bg: #edf2f8; --chat-bg: #fff; --head: #1e3f66; }
-.theme-dusk   { --accent: #6b4fb8; --accent-soft: #efeafa; --guide-bg: #f2eff9; --chat-bg: #fff; --head: #3d2b70; }
-.theme-meadow { --accent: #2f7d52; --accent-soft: #e6f3ec; --guide-bg: #eef5f0; --chat-bg: #fff; --head: #1f4a33; }
+   lagoon was Life-year 1-5's teal). --guide-bg is Casey's bubble, a light tint of the accent. The choice colours the
+   whole page too (Lin, 30 Nov 2026: picking a colour "should also change the background color, not just the
+   conversation text bubble color. It's changed too little"): the sides (--side), the conversation column, its header
+   and footer (--chat-bg, --foot), each a tint of the accent; cards stay white */
+.theme-lagoon { --accent: #2f6db5; --accent-soft: #e3edf9; --guide-bg: #e1ebf8; --chat-bg: #f5f8fd; --head: #1e3f66;
+                --side: #cbdcf1; --foot: #f5f8fd; --frame-line: #c9d6e6; }
+.theme-dusk   { --accent: #6b4fb8; --accent-soft: #ebe5f8; --guide-bg: #e9e2f7; --chat-bg: #f8f6fd; --head: #3d2b70;
+                --side: #dad0f0; --foot: #f8f6fd; --frame-line: #d5cbe8; }
+.theme-meadow { --accent: #2f7d52; --accent-soft: #e0f0e7; --guide-bg: #ddefe4; --chat-bg: #f4faf6; --head: #1f4a33;
+                --side: #c9e4d4; --foot: #f4faf6; --frame-line: #c6dccd; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: 18px; -webkit-font-smoothing: antialiased; }
@@ -72,10 +78,8 @@ b, strong { font-weight: 650; }
        color: var(--ink-2); margin: 0.9rem 0 0.2rem; transition: opacity 0.35s ease; }
 @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* focus on what is being read now: earlier turns are blurred; hover or tap to read them */
-.msg.past { opacity: 0.32; filter: blur(1.6px); cursor: pointer; }
-.msg.past:hover, .msg.past.peek, .msg.past:focus-visible { opacity: 0.9; filter: none; }
-.sys.past { opacity: 0.4; }
+/* earlier turns stay as they were, all readable (Lin, 30 Nov 2026: "Let's not blur the conversation that has already
+   happened. Leave them all visible"; from 29 Oct they were blurred) */
 
 /* cards inside the conversation */
 .bubble .ex-card { background: #fafbfb; border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.9rem; margin: 0.3rem 0; }
@@ -196,8 +200,8 @@ b, strong { font-weight: 650; }
 .card-body { padding: 0 1rem 0.9rem; }
 .card-body.book p { margin: 0 0 0.6rem; }
 .card-body.book p:last-child { margin-bottom: 0; }
-/* the photo: edge to edge in its card, no caption (P has none) */
-.msg.photo { width: auto; max-width: min(96%, 480px); }
+/* the photo: edge to edge in its card, no caption (P has none); small, after Casey's first line (Lin, 30 Nov 2026) */
+.msg.photo, .chat.study1 .msg.wide.photo { width: auto; max-width: min(96%, 240px); }   /* also on a phone (line ~338) */
 .msg.photo .bubble { padding: 0; overflow: hidden; line-height: 0; }
 .msg.photo img { display: block; width: 100%; height: auto; }
 .msg.photo .ph-photo { line-height: 1.5; padding: 0.6rem 0.95rem; }
@@ -332,7 +336,6 @@ b, strong { font-weight: 650; }
     /* Study 1 (the Fable review): the avatar stays in the header only, and cards take the full width */
     .chat.study1 .msg .avatar { display: none; }
     .chat.study1 .msg.wide { width: 100%; max-width: 100%; }
-    .msg.photo { max-width: 100%; }
     .chat-scroll { padding: 0.9rem 0.7rem 0.8rem; }
     .chat-foot { padding: 0.55rem 0.7rem calc(0.7rem + env(safe-area-inset-bottom)); }
     .facts-toggle { min-height: 44px; padding: 0 0.9rem; }
@@ -399,7 +402,7 @@ b, strong { font-weight: 650; }
 .lucid.chat { background: var(--side); }
 .chat-shell { background: var(--chat-bg); border-left: 1px solid var(--frame-line); border-right: 1px solid var(--frame-line);
               box-shadow: none; }
-.chat-head { background: #fff; color: var(--ink); border-bottom: 1px solid var(--frame-line); }
+.chat-head { background: var(--chat-bg); color: var(--ink); border-bottom: 1px solid var(--frame-line); }
 .chat-head .role { opacity: 1; color: var(--muted); }
 .chat-head .tag { background: var(--accent-soft); color: var(--accent); text-transform: none; letter-spacing: 0;
                   font-size: 0.8rem; }
@@ -440,3 +443,34 @@ b, strong { font-weight: 650; }
 }
 /* a letter being revealed (chat.js letters()): a click or hover lands on the message, as before */
 .bubble .fc { pointer-events: none; }
+
+/* ── A page of questions in S's look, without the guide (Task 2's comprehension questions; Lin, 30 Nov 2026: "similar
+      to the static page, on the single page"): P's words in the first card, then a card per question, all at once;
+      Next in the footer, and a note under it until every question has an answer ── */
+.lucid.formpage .chat-inner { gap: 0.75rem; padding-bottom: 1.2rem; }
+.lucid.formpage .msg.wide { width: 100%; max-width: 100%; animation: none; }
+.lucid.formpage .chat-spacer { display: none; }
+.lucid.formpage .form-head .card-title { font-size: 1.15rem; }
+.lucid.formpage .form-head .card-body p { margin: 0 0 0.5rem; }
+.lucid.formpage .form-head .card-body p:last-child { margin-bottom: 0; }
+.lucid.formpage .rside { justify-content: flex-end; }
+
+/* ── The pause between two tasks (tasks/GapS.html; Lin, 30 Nov 2026): P's sentence in a card, no reply ── */
+.s-gap .chat-inner { padding-top: 18vh; }
+.s-gap .gap-card { text-align: center; font-size: 1.1rem; }
+.s-gap .chat-foot .replies { min-height: 0; }
+
+/* ── S's "About the instructions" (outro/AboutInstructionsS.html; Lin, 30 Nov 2026): cards of three questions, each
+      shown once the one before is answered; the seven points of a scale in one row, also on a phone ── */
+.s-frag .frag-q + .frag-q { border-top: 1px solid var(--frame-line); margin-top: 0.9rem; padding-top: 0.9rem; }
+.s-frag .opts.scale { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+.s-frag .opts.scale .opt span { display: block; min-width: 0; width: 100%; text-align: center; padding: 0.45rem 0; }
+.s-frag .scale-ends { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+.icard.frag-in { animation: msgIn 0.35s ease both; }
+
+
+/* ── S's practice page (tasks/SControl.html; Lin, 30 Nov 2026): P's practice questions in S's look, a card each, the
+      answers one under another; P's explanation under a wrong one ── */
+.s-ctl .opts { flex-direction: column; align-items: flex-start; }
+.s-ctl .opt span { border-radius: 14px; text-align: left; }
+.s-ctl-head .s-ctl-task { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }

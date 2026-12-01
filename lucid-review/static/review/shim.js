@@ -1,7 +1,8 @@
 /* LUCID review copy (tools/build_review.py): stands in for the oTree server on every page. Loaded first, after
    window.REVIEW (the page's place in the walk, and P's practice keys).
    - Next goes to the next page of the walk; nothing is sent or recorded (liveSend does nothing).
-   - P's practice questions are checked here, with the server's own message after a wrong answer, as often as needed.
+   - The practice questions (P's page, and S's page of cards: SControl) are checked here, with the server's own message
+     after a wrong answer, as often as needed.
    - S: the colours chosen on an earlier page, and the reply that ended the previous page, carry over as on the server. */
 (function () {
     var R = window.REVIEW || {};
@@ -29,7 +30,7 @@
             var c = C[n];
             if (String(value(form, n)) === String(c.correct)) return;
             ok = false;
-            var r = form.querySelector('input[name="' + n + '"]'), box = r && r.closest('._formfield');
+            var r = form.querySelector('input[name="' + n + '"]'), box = r && r.closest('._formfield, .s-ctl');
             if (!box) return;
             var tmp = document.createElement('div');
             tmp.innerHTML = c.error;

@@ -1,4 +1,4 @@
-/* LUCID review copy (tools/build_review.py): room for the review bar (review.js) at the top of every page. The bar
+/* LUCID review copy (tools/build_review.py): room for the review bar (review.js) at the top of every page, and the marks of the right answers (end of file). The bar
    and the comment panel live in their own shadow DOM; these are the only rules that touch the study's pages. */
 html.rv-on body { padding-top: 46px !important; }
 /* S: the conversation fills the window under the bar (chat.css sizes it to 100vh) */
@@ -10,3 +10,9 @@ html.rv-on.chat-page .chat-shell { height: calc(100vh - 46px) !important; }
 @media (max-width: 1099px) { html.rv-on .facts { top: 104px !important; } }
 /* the open panel takes the right side on a wide screen, so the page stays readable beside it */
 @media (min-width: 1000px) { html.rv-on.rv-panel body { margin-right: 410px !important; } }
+/* the right answers, marked for the reviewer only (review.js; Lin, 30 Nov 2026) */
+.rv-right { outline: 3px solid #1f8a4c !important; outline-offset: 2px; border-radius: 6px; }
+.rv-right::after { content: "  \2713 right answer"; white-space: pre; font-size: 0.8em; font-weight: 600; color: #1f8a4c; }
+.reply.rv-right.on::after, .reply.rv-right:hover::after { color: inherit; }
+.rv-key { display: inline-block; margin-top: 0.35rem; padding: 2px 8px; border-radius: 6px; background: #e6f4ec;
+          color: #1f6b3f; font-size: 0.85rem; font-weight: 600; }

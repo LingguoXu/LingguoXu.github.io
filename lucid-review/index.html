@@ -34,6 +34,8 @@
   ol, ul { padding-left: 1.2rem; margin: .3rem 0; }
   li { margin: .2rem 0; }
   .small { font-size: .9rem; color: var(--mute); }
+  .about p { margin: .6rem 0 .2rem; }
+  .about ul ul { margin: .1rem 0; }
   .link { border: 0; background: none; color: var(--acc); text-decoration: underline; padding: 0; }
   [hidden] { display: none !important; }
   @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } h1 { font-size: 1.35rem; } }
@@ -55,6 +57,9 @@
   </section>
 
   <div id="open" hidden>
+    <!-- "About this study" (review/about.html; Lin, 30 Nov 2026), encrypted like the pages: filled in once the password
+         is in -->
+    <section class="card about" id="about" hidden></section>
     <section class="card">
       <label for="nm">Your name (it goes with your comments)</label>
       <input type="text" id="nm" autocomplete="name">
@@ -75,29 +80,22 @@
           the comment on the whole page.</li>
         <li>Write your comment and click <b>Save comment</b>. You can edit or delete it later.</li>
       </ol>
+      <p class="small">In this copy the right answer to each question is marked in green, so you can go through the
+        question pages quickly. Participants do not see these marks.</p>
       <p class="small" id="where"></p>
       <p class="small"><b>Pages</b> (top right) lists every page of the version, so you can go back to one. Each page
         goes on to the next as in the study; a conversation page starts again from its beginning when you come back to it.</p>
     </section>
 
     <section class="card small">
-      <b>How this copy differs from the study</b>
-      <ul>
-        <li>It starts after the consent page; the consent text is in the ethics application.</li>
-        <li>Nothing is recorded or sent, apart from your comments; copying and pasting work (in the study they are off).</li>
-        <li>The pages are one participant's: draws made at the start of a session (for example, the order of the three
-          rating questions after Task 1) are that participant's. As in the study, no answer is marked right or wrong,
-          apart from the practice questions, which must be right to go on.</li>
-        <li>The hidden check for AI agents on the question pages is left out.</li>
-      </ul>
       <p><button type="button" class="link" id="lockb">Lock this copy on this computer</button></p>
     </section>
   </div>
 </main>
-<script src="static/review/unlock.js?v=20261130152742"></script>
+<script src="static/review/unlock.js?v=20261201095923"></script>
 <script>
 (function () {
-  var M = {"build": "20261130152742", "kid": "ded16f0caca9ef49", "salt": "5ZZ1g38K8oNX3Crn6zyQPw==", "iter": 600000, "check": "ceu9LXg8FDe3UNBL93mVLGVSMKxgiLLHw3YPWiIfFhn6dzcNqiee/JKg1g==", "first": {"P": "P-01.html", "S": "S-01.html"}, "counts": {"P": 21, "S": 22}, "endpoint": false};
+  var M = {"build": "20261201095923", "kid": "ded16f0caca9ef49", "salt": "5ZZ1g38K8oNX3Crn6zyQPw==", "iter": 600000, "check": "ecViMzpdu18AG44GedW0suJBl5w1vuo60VzNirKrpDTeu5hbAHpYPe+SiA==", "first": {"P": "P-01.html", "S": "S-01.html"}, "counts": {"P": 22, "S": 24}, "endpoint": false, "about": "lu8lptYAPEJfIT55qU7Op8KH7gII2mCWPIxyIpAu90j7P/JaA2iNwG/tAwBjVqqT+Cs4sNR0AWmpwIQE7DID7+y6vkKQ/NgMrfRXq/m2QA+vu86dS7+QXMW3mZ6zlUQdIV6FRJn5UFEYy3oK+x297IRJklEfKCVmDYju6Rjy6lqpeGCmBCdmu/BRaa/gZjdCNQieNaBZuWHQhf0e++89CAf8IGIp56jt5AhhZwfaUJVDTcm68dsLodZia4ClOuEjJ33yamT8gyt+8NttJN5bL8cIeIRBDGMejaEzRSri+41jSxv94MRyGf2zbkBiUgvWF2NwcSwk5rEb7elgbgpskB1wOdJEtSA68uKMoQJf/CFgCfQw/cuKP6ezuXY2pbXVeWHHnqItOl8Sy/HSv+RBSNt+D7Xgh0Z/E+P1eBCIoWZAZH3b4aSwUCV4oVLQQl/ncEei4p4U4q9ItT/4ecH+JN/hTFV0RSNUFxhFq9OVwE5k5U1yM4WH6w75A20fBxG0U0+JwPTCFDJ0MHhkS3E1V8BX2YJ/o/r3ZF8q7SZLkdmw4KgZh4bbvdT6+imYOn9Wb9mQnFsuYeeCWfy7Umvm0yhC2CV/Nn1S5RsvQEAkTuXPV9wAgxsfqPuvKDQIDLKsie5xyOulzNdUSHYl8SCC1E/oQoTHVvSgE8dOKXU9rSP16V0l5UDGQKrimj6w38JtXp41Z3MGucA+/82K3TDRvlsWDCPxwJLGMnRTMOWQgDV5BlBKCT3fXaycnaznEPhHX24nwn7DHMiFrDTVuBAqqqh0bEPACL4lpUkI9/PRLXppT0WPhMupUP/naFGq68jAgPT785psmKFpC4IiDL39exqoyCyvJ4QT5ef3WymXbm7I4WqNWsskQkp54xcOZEqiNLME1dNeqtv/YhBFP67XsQh9ka1i8m9zIyedN/pFirNh9oMzOhGi0bb7LfHBoSYdSaxsRWIGKqAsMjg85JRgEymlpynwwuN1EsO3jcmnUPolvv0ohevzceCVqhW/qyGyeSidA2KlShIIhOIKTKAs2FczC1A3AadvGWQEuUrUJHga/DiBsVDFovb5IanCIp94q2QEJs9P5BvYQcP0K4L2cyVwmrlEmcSwFRLPIRuvNSRjelepYZIbDABYaKPZvIYz4u4lFn2HSg/++6h+1eWOhF5HKg15k3gqalMqOWnO6uMSLmRPdm1pst8yrxKw4eykRXDIMbA7fiFiAoF5Livo5GIW5mRh78tKmLpH25SZQSTf8VE6a6B+Qio4RneUhEWyTKmNk7W2tGQLfojhhyiTqjaffXtgYLBdPot6UjglxiTpEskhu2GprhB1nTyCLdL8A/25DncZiUsO/ax4cJrw5IrNiOQITNasLxVmLNp1pWnqW/W1Ytw3IUZ2lrLDK+S4YCTMstn5I3FBisddeMrlYcy1TRgOkwOqAB/YXRIlyLRUQWpA71dScvTccfN5H3349ukZAzU6BhYR/N6oPG34AXDF9x6Ngr+Eka5VT6er5HxjA9EoMpZzgQK5QWf7s0mRaSVWgRJnsffeozATbm3Fqu+GGQ5kT1ha5g5idYOxsheF9lPkZfWXbeL4mBDH9Bd1LPO5XceUjd7OpFhMvGxVk3f0Rq+ehyab61o9HyynDXpxD3EGVKDRY/j3se523GaUwF15zPkP0/ZQ8G0qRyZMLdGTOMQEn53Y6NKbGCERWtKZOEzWTIkl60cRduOdHyTrX0dM5to/vSafsIcnkv0hibVNAlBTJodUXjxnvmFqw+IeFDS18iMHbHumkCemsw0JtkI1ZsQeFH9xKvOTD95SiAO9BmmKDMuVlXEKiFJOT4wkctl76rYCKKWZFkJdQ98gs0RRxvov4yvJA7sJEvhs66VYinB+kl06KuShiZmYwAFb22L9IXznYQgHg6qTCFY9po5rpmzgP6HGDBWY1Kr5c1yHVHoHjbzDxrUhyKfeBDvmAinh74YroJEovTK0NX3qgBK8fAzB1MOLh7K9WtiSsLsv7siKoS3GiduF5SiHoydbBWk+S1bypIVA5dqwxQ8AG4UbWuwTJ/dwW7FzTdXIccgq4FHXgbsM7VPtj0+/4rdlur5owcpLgE3RQJXKifOkuc4X6Ry0aayt5ROZwbnL/WsW3L9DcwSWhCUGN9v3+Lz+xxEYYCVqRICCLB3A3L7orYeX7zPzJSw2C6A7N8EhX3lzEf9EVs3qfOll6fpkWpMaQII0Ztxfbt7IMiT6YJaOPDdsdtk0+C+R1sKi6UrfL5Fv4+7utpPJOt2wkPd7Esk7fP20hZ2QH2HD1y/Rbvl64VtGAZA3+dlUSIYVamyuwMV6u5aGV/KYLbRd60EF3EUM1eSJOkpFFOYFjIfBkqfQ1yUIjK9SO4IJrRvmJrQx2O5iO7LPgb/VmeEtpFNvEexCKr3/p3K6godIUBcF7228IjteRJxRoZJ6xPShN0+qMzbBAFjfJnbbgARwHM3dXJ61deEnb5DdkZflyitUarYBvPK1RHY7x8F5mUOGmXM8MDLazWTFgM+tUQi/oI1JzMJLXkjnHVI6J5H5R9XzhiPfzxdpoPGQXGF3cIUbhv9WrTOHFcz359T9HMmJUDwfMM0ICEOidNsIf9V5YfVG7ln6dWhdMIewzGFpL37phKq5UlWCJ/6SXI+ybFh1y8CLOiW6hAibZtgGe/f6yUUZa+DyBi0uLWP7tlijzLu0EUP32JAgUJFMbVCbVrfCmdOAryoOo8c9qlrqyGL1fDDZZqIr+N08s7mquwUbP9rG8MbNV4kJB1zRl//PodQmmQyUWUzi9WPescd+QTDz/WvXulVG65TXMZ082SitLMXrIYfWJK0m3ozwvNyQz7QOsePwbo+Y65Kegw0MNx00WLQxiR8xIpVCYyDVusK6QwlTg6OQwtuzQ3UQOidOF2eD7/gDgFidb1NdsMcAx/4j9JqyxkIfmMmUWnKXEtJwZUHNoWR0TFTAFxgilogfBmWJoDvalhp4rz7tOsTlie0X4W5+wpNoaFd8GLb23wEcosP5Vw7d1yTyHdL7dDSrZqYZ6Zz48WNhqzb8ligTswqG2edg6E7cZRWdQVivF25aDKCvmvOsKw2LRVjLLAOLEjYoHAUXeiifb6N2aE6dZ0t2Jqc2mEXjODHhOG9CLDnw1hKmhM3aQcDzphowWMGbsSUl16HLxbml86sUnQj6WF4prRNwH1Hpr1d96TLIgPdJqM5TXgCn1LixU6d401PCzNjw5utsLJ9UFG+i0WfNa47oaZRq3bQYe0sSeM28pY9kD0mhMqbYWbefTTmZQKFziBZ+pjbdGP15waOgx7LEPYuGjqxhqYi/64TVSbWQlDoFCzxqZIK2ydfP0wHirGfvlMwnJjTJcQXoU0rocoiHhYPVUHDV6CCiBSiI4Uz0S6DQJyr73ApwtVppYdZgCRCSINnNLmtmDcN1VL7MVuEUZbmVRZTO4QzIdAsuZO3i9IY9cOnsNfizlLWH/l/G8h4ACJTFFDVeCMAMY3TH+DvK4zGtPLbGZZ3X25pkM5Nf9Dm3Xq63w/GDsq0Yk+qJOcDpJMS9oZRZFmyCK04fvvXj+UhtIonkxjQEYCTx6pBpE5uRbPW8pU7vCOi27K3vb9UeqTVEAa16txoSuq9KZB+pPIA/M13DfaANaADfuFUrz9RYpK7sSBctwwTw7C4CC8GfwQ07yC48IZvkw83TmXb0C66qvttfUinu9vdxjK4I5td7SfTzsVWQQH6SC33NO81DG6J9yd9F0Xlk7HXA5PISeZqx6/WeyzWWv0YCiIuB1KKmfR6MekEmyab3gdVqN0oCY7pNdbcXX7IkrQZj68avTWXSnl8baZWOnkC2xka85BtJOhdl0aL21XE3K5zMfkEHdXvH5guAQ00tSTVRRmbIo7un55QQJPQvRdPWQXzo2LeFuUNxrjr3PmZPCAdVA8meMa1Q4sAlLMePAztjY1pvRIiMgErkDB+tIPwQt7Zy0p4mHGzL5o+mGaMY/ZZHta+SP6Y35pfe7of+P2++flbDqk9fwGyX9tlwKtFjcdjy8/QVCRd9MsatWzdUeqcnxaOIPyAixgcjDRamWMNkJ5XbzF49CmHSD7xzGuw50dJTOiNSTGthJWOvmHhehK+p7tTmyAEswLFUl1heqaVWUuWG7Le1lvVb3QirO8fmEdgOBPMt4w=="};
   var NAME = 'lucidReview.name';
   var q = function (s) { return document.querySelector(s); };
   var next = (new URLSearchParams(location.search)).get('next') || '';
@@ -109,9 +107,13 @@
     q('#open').hidden = false;
     q('#nm').value = localStorage.getItem(NAME) || '';
     document.querySelectorAll('.cnt').forEach(function (e) { e.textContent = M.counts[e.getAttribute('data-c')]; });
+    if (M.about) RV_decrypt(RV_stored(M.kid), M.about).then(function (h) {
+      q('#about').innerHTML = h;
+      q('#about').hidden = false;
+    }, function () {});
     q('#where').textContent = M.endpoint
       ? 'Each comment is saved in this browser and sent to Lin when you save it. All comments (in the panel) also downloads them as a file.'
-      : 'Comments are saved in this browser. When you are done, open All comments in the panel, download the file and email it to Lin.';
+      : 'Comments are saved in this browser. When you are done, please open All comments in the panel, download the file and email it to Lin.';
   }
 
   if (!window.crypto || !crypto.subtle) {

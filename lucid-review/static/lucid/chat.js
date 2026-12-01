@@ -16,9 +16,9 @@
  * Content comes from tasks/content.py through js_vars; P shows the same text as stock oTree pages.
  * Role playing (Lin, 28 Oct 2026): on every page the guide talks to the participant in the task's role
  * (V.role: the decision-maker, the chooser, the seller), with the role P's text states; G holds the defaults.
- * Everything is written in advance: no free text, no AI, no "typing…" cue. Earlier turns are blurred
- * so that the current one stands out (hover or tap to read them), and the current turn moves to the top
- * of the screen, where the eye starts (Lin, 29 Oct 2026; follow below). Replies: main choices in the first
+ * Everything is written in advance: no free text, no AI, no "typing…" cue. Earlier turns stay readable
+ * (Lin, 30 Nov 2026; blurred from 29 Oct), and the current turn moves to the top of the screen, where the eye
+ * starts (Lin, 29 Oct 2026; follow below). Replies: main choices in the first
  * row, side choices smaller in the second. Every message, reply, retry and choice is logged verbatim
  * (streamed through Trace and submitted in s_page_log).
  * The participant's own turns (Lin, 29 Oct 2026): the guide never sends more than three messages in a
@@ -69,12 +69,13 @@
     function field(name, value) { document.getElementById('f-' + name).value = value; }
 
     /* Where the eye starts (Lin, 29 Oct 2026): the current turn sits at the top of the screen, with the
-       blurred turns above it, out of view (scroll up to read them). The guide's new messages appear under it.
+       earlier turns above it, out of view (scroll up to read them). The guide's new messages appear under it.
        Once the turn is taller than the screen, the newest message is shown in full; a card that is taller
        than the screen (a price list, a long example) is shown from its top, with the line that introduces it.
        The spacer below the conversation makes room for this when the turn is short. Scrolls made here are
        marked for tracker.js, which tags them auto. */
     function follow(instant) {
+        if (V.form) return;              // a page of questions (runForm) stays where the participant scrolls it
         setTimeout(function () {
             var last = inner.lastElementChild;
             if (!last) return;
@@ -120,29 +121,28 @@
         L('sys', { text: text });
         follow();
     }
-    /* Focus on the current turn: everything before the participant's reply is blurred, and the reply
-       starts the new turn at the top of the screen (follow). */
+    /* A new turn: everything before the participant's reply is marked past (it stays as it was: Lin, 30 Nov 2026),
+       and the reply starts the new turn at the top of the screen (follow). */
     function pastAll() {
-        inner.querySelectorAll('.msg:not(.past), .sys:not(.past)').forEach(function (r) {
-            r.classList.add('past');
-            if (r.classList.contains('msg')) r.tabIndex = 0;   // a keyboard or a screen reader can reach earlier turns too
-        });
+        inner.querySelectorAll('.msg:not(.past), .sys:not(.past)').forEach(function (r) { r.classList.add('past'); });
         newTurn = true;
     }
 
-    /* The guide's messages one at a time, at Life-year 1-5's pace without its typing dots (Lin, 18 Nov 2026; P is
-       PACE in tasks/__init__.py): a message's bubble fades in, its text starts P.lead ms later and appears letter by
-       letter at P.cps letters a second, each letter fading in over P.letter_fade ms, and the message ends P.edge ms
-       after its last letter; the next comes P.gap ms later. A wide message (a card, a table, the photo, a question
-       card) appears whole and ends P.edge ms after it appears. Marked key lines get an extra pause (P.emph) when this
-       participant's pause flag is on. done runs P.before_replies ms after the last message ends. The bubble has its
-       full size from the start, so nothing below it moves. Where the task's V.reveal is 'marked' (Task 2; Lin, 19 Nov
-       2026: the slow letters "only ... for selected messages that are deemed important and when they are first
-       mentioned"), only an item marked slow (content.py s_slow, the first time it is said) comes letter by letter;
-       every other message appears whole, as a card does. An item: { html, id, emph, slow, wide, cls (classes for its
-       row: 'card', 'photo'), show (called with the row once it is on the screen) }. timing/estimate_timing.py replays
-       this pace. */
-    function letters(el) {
+    /* The guide's messages one at a time (chat.js say()), a line at a time (Lin, 30 Nov 2026: "use the method we
+       reveal line by line ... which is faster"; letter by letter from 18 Nov, at Life-year 1-5's pace; P is PACE in
+       tasks/__init__.py): a message's bubble fades in, its text starts P.lead ms later and comes a line at a time,
+       each line as it wraps on this screen fading in whole over P.line_fade ms; a line starts when the text before it
+       would have come at P.cps characters a second (64, twice the 32 letters a second of 18 Nov), and the message
+       ends P.edge ms after its text would have ended at that rate; the next comes P.gap ms later. A wide message (a
+       card, a table, the photo, a question card) appears whole and ends P.edge ms after it appears. Marked key lines
+       get an extra pause (P.emph) when this participant's pause flag is on. done runs P.before_replies ms after the
+       last message ends. The bubble has its full size from the start, so nothing below it moves. Where the task's
+       V.reveal is 'marked' (Task 2; Lin, 19 Nov 2026: the slow reveal "only ... for selected messages that are deemed
+       important and when they are first mentioned"), only an item marked slow (content.py s_slow, the first time it
+       is said) comes a line at a time; every other message appears whole, as a card does. An item: { html, id, emph,
+       slow, wide, cls (classes for its row: 'card', 'photo'), show (called with the row once it is on the screen) }.
+       timing/estimate_timing.py replays this pace. */
+    function lineSpans(el) {
         // the text's characters in reading order, each in a span of its own (a run of white space in one), hidden
         var nodes = [], out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
         while ((n = w.nextNode())) nodes.push(n);
@@ -163,16 +163,27 @@
         return out;
     }
     function reveal(b, done) {
-        var cs = letters(b), N = cs.length, cps = P.cps, Ev = P.letter_fade / 1000 * cps, E = P.edge / 1000 * cps;
+        var cs = lineSpans(b), N = cs.length, lines = [], top = null;
+        // the lines as the text wraps here, measured with every character in place (hidden, so the layout is final)
+        cs.forEach(function (s, i) {
+            var t = s.getBoundingClientRect().top;
+            if (top === null || Math.abs(t - top) > 6) { lines.push({ first: i, spans: [] }); top = t; }
+            lines[lines.length - 1].spans.push(s);
+        });
         setTimeout(function () {
-            var t0 = Date.now(), lo = 0;
+            var t0 = Date.now(), k = 0, end = N / P.cps * 1000 + P.edge;
             (function step() {
-                var f = (Date.now() - t0) / 1000 * cps;
-                while (lo < N && f - lo >= Ev) cs[lo++].style.opacity = '';
-                for (var j = lo; j < N && j <= f; j++) cs[j].style.opacity = String(Math.min(1, (f - j) / Ev));
-                if (f < N + E) { requestAnimationFrame(step); return; }
+                var ms = Date.now() - t0;
+                for (var j = k; j < lines.length; j++) {
+                    var start = lines[j].first / P.cps * 1000;
+                    if (ms < start) break;
+                    var o = Math.min(1, (ms - start) / P.line_fade);
+                    lines[j].spans.forEach(function (x) { x.style.opacity = o >= 1 ? '' : String(o); });
+                    if (o >= 1 && j === k) k++;
+                }
+                if (ms < end) { requestAnimationFrame(step); return; }
                 // back to plain text, so the tracker and a screen reader see the message as before
-                cs.forEach(function (s) { if (s.parentNode) s.parentNode.replaceChild(document.createTextNode(s.textContent), s); });
+                cs.forEach(function (x) { if (x.parentNode) x.parentNode.replaceChild(document.createTextNode(x.textContent), x); });
                 b.normalize();
                 done();
             })();
@@ -770,15 +781,16 @@
     }
 
     /* ── mode 'questions': the comprehension questions, closed book as in P (the key facts are hidden), or
-          open book where P's page shows text above them (V.book: in a card at the top and beside the conversation) ── */
+          open book where P's page shows text above them (V.book: beside the conversation, or in the bar under the
+          header on a narrow screen; Lin, 30 Nov 2026: not again in a card at the top). Or a page of questions in S's
+          look without the guide (V.form: Task 2; runForm) ── */
     function runQuestions() {
+        if (V.form) { runForm(); return; }
         var items = V.items;
         if (!V.book) shell.classList.add('closed-book');
         if (V.intro && !story) sys('Questions about this task');
         var TH = R('q_thanks'), pageEnd = (V.role && V.role.page_end) || 'Continue';
         var pre = (V.role && V.role.q_pre) ? [{ html: V.role.q_pre, id: 'q_pre' }] : [];
-        if (V.book) pre.push({ html: '<div class="card-head"><div class="card-eyebrow">' + V.panel.title + '</div></div>' +
-                                     '<div class="card-body book">' + V.book + '</div>', id: 'book', wide: true, cls: 'card' });
         // the story: the line before the questions may be several messages, and differ on a later page
         if (V.intro) [].concat((V.h > 0 && V.role && V.role.q_intro_again) || R('q_intro')).forEach(function (h, k) {
             pre.push({ html: String(h).replace('{n}', String(items.length)), id: 'q_intro' + (k ? ':' + k : '') });
@@ -850,6 +862,96 @@
             say([{ html: c.q, id: 'conf' }], function () {
                 ask(c.options.map(function (o, j) { return { label: o, value: j, answer: true }; }), answered, 'confidence');
             });
+        }
+    }
+
+    /* ── a page of questions in S's look, without the guide (V.form: Task 2's ten; Lin, 30 Nov 2026: "Let's do the
+          comprehension questions for the healthcare plan, similar to the static page, on the single page, not one
+          by one during the conversation. The conversation is mainly to explain the healthcare plans"): P's pages,
+          P's order and numbers, P's words above the questions (the task line, the title, the count line), each
+          question a card with its answers, then the confidence question where P's page has it. Closed book, all on
+          the page at once. Next, in the footer, stays off until every question has an answer, and an answer can
+          change until then, as on P's page. Every pick is logged (pick); Next logs every answer (heldout,
+          confidence, then one reply with them all) and sends the page. ── */
+    function runForm() {
+        shell.classList.add('survey', 'formpage', 'closed-book');
+        var list = V.items.map(function (it, i) {
+            return { id: it.id, field: it.field, q: (V.numbered ? (V.first + i) + '. ' : '') + it.q, kind: it.kind,
+                     options: it.options, codes: it.codes, min: it.min, max: it.max };
+        });
+        if (V.conf) list.push({ id: 'conf', field: V.conf.field, q: V.conf.q, kind: 'choice', options: V.conf.options,
+                                codes: V.conf.options.map(Number), row: true, conf: true });
+        var vals = {}, picks = 0, shownAt = Date.now(), nextBtn, need;
+        function complete() { return list.every(function (it) { return vals.hasOwnProperty(it.field); }); }
+        function update() { nextBtn.disabled = !complete(); need.style.visibility = complete() ? 'hidden' : 'visible'; }
+        function card(html, cls) {
+            var row = document.createElement('div');
+            row.className = 'msg wide card ' + cls;
+            row.innerHTML = '<div class="bubble">' + html + '</div>';
+            inner.appendChild(row);
+            return row;
+        }
+        card('<div class="card-head">' + (V.task_line !== false ? '<div class="card-eyebrow">Task ' + V.n + ': ' + V.title +
+             '</div>' : '') + '<div class="card-title">' + V.form_title + '</div></div>' +
+             (V.form_intro || V.count_line ? '<div class="card-body">' + (V.form_intro ? '<p>' + V.form_intro + '</p>' : '') +
+              (V.count_line ? '<p>' + V.count_line + '</p>' : '') + '</div>' : ''), 'form-head');
+        list.forEach(function (it) {
+            var short = it.kind !== 'number' && it.options.every(function (o) { return plain(o).trim().length <= 3; });
+            var body = it.kind === 'number' ?
+                '<div class="numask"><input type="number" inputmode="numeric" min="' + it.min + '" max="' + it.max +
+                '" step="1" aria-label="Your answer"><div class="err"></div></div>' :
+                it.options.map(function (o, j) {
+                    return '<button type="button" class="reply answer" data-j="' + j + '" data-log="' + it.codes[j] + '">' + o + '</button>';
+                }).join('');
+            var row = card('<div class="q-text">' + it.q + '</div><div class="q-opts' + (it.row ? ' row' : '') +
+                           (it.row && short ? ' short' : '') + '">' + body + '</div>', 'qcard formq');
+            row.setAttribute('data-f', it.field);
+            if (it.kind === 'number') {
+                var inp = row.querySelector('input');
+                inp.addEventListener('input', function () {
+                    var raw = inp.value.trim(), v = Number(raw);
+                    if (raw !== '' && !isNaN(v) && v >= it.min && v <= it.max && v === Math.round(v)) vals[it.field] = v;
+                    else delete vals[it.field];
+                    update();
+                });
+                return;
+            }
+            row.querySelectorAll('.q-opts .reply').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var j = Number(b.getAttribute('data-j'));
+                    row.querySelectorAll('.q-opts .reply').forEach(function (x) { x.classList.toggle('on', x === b); });
+                    vals[it.field] = it.codes[j];
+                    picks++;
+                    L('pick', { kind: it.conf ? 'confidence' : 'heldout', id: it.id, value: it.codes[j], rt_ms: Date.now() - shownAt });
+                    update();
+                });
+            });
+        });
+        clearReplies();
+        nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'reply';
+        nextBtn.textContent = 'Next';
+        nextBtn.setAttribute('data-log', 'send');
+        nextBtn.addEventListener('click', done);
+        rmain.appendChild(nextBtn);
+        need = document.createElement('div');
+        need.className = 'need';
+        need.textContent = 'Please answer every question on this page.';
+        rside.appendChild(need);
+        update();
+        scroller.scrollTop = 0;
+        function done() {
+            if (!complete()) return;
+            list.forEach(function (it) {
+                field(it.field, vals[it.field]);
+                if (it.conf) L('confidence', { value: vals[it.field] });
+                else L('heldout', { id: it.id, answer: vals[it.field] });
+            });
+            L('reply', { kind: 'heldout', id: list.map(function (it) { return it.id; }).join(','), picks: picks,
+                         value: list.map(function (it) { return vals[it.field]; }), rt_ms: Date.now() - shownAt });
+            nextBtn.disabled = true;
+            submit();
         }
     }
 
@@ -1086,16 +1188,10 @@
             factsBox.classList.toggle('open', open);
             L('facts_panel', { open: open });
         });
-        // s_n_peek counts opening an earlier turn; a hover read shows in the tracker's 'over' events instead
-        function peek(e) {
-            var r = e.target.closest('.msg.past');
-            if (r && r.classList.toggle('peek')) L('peek', {});
-        }
-        inner.addEventListener('click', peek);
-        inner.addEventListener('keydown', function (e) { if (e.key === 'Enter') peek(e); });
+        // earlier turns are not blurred (Lin, 30 Nov 2026), so there is nothing to open: s_n_peek stays 0
         L('start', { mode: V.mode, task: V.task, pause: !!V.pause, theme: V.theme });
         // A new page continues the conversation: it opens with the reply that ended the previous page.
-        if (V.prev_reply && !(V.mode === 'part' && V.task_first) && !V.survey) bubble(esc(V.prev_reply), 'me');
+        if (V.prev_reply && !(V.mode === 'part' && V.task_first) && !V.survey && !V.form) bubble(esc(V.prev_reply), 'me');
         ({ part: runPart, questions: runQuestions, ask: runAsk, bdm: runBdm, mir: runMir, pgg: runPgg, result: runResult })[V.mode]();
     });
 })();

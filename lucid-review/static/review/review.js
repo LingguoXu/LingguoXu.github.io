@@ -435,7 +435,7 @@
         $('.how').textContent = R.endpoint
             ? (pending ? pending + ' change' + (pending === 1 ? ' is' : 's are') + ' waiting to be sent to Lin; they go when the connection allows.'
                        : 'Each comment is also sent to Lin when you save it.') + ' The CSV file is a copy for you.'
-            : 'Comments are kept in this browser only. When you are done, download the file and email it to Lin.';
+            : 'Comments are kept in this browser only. When you are done, please download the file and email it to Lin.';
         $('.resend').hidden = !(R.endpoint && pending);
         var html = '', last = '';
         sorted(list).forEach(function (c) {
@@ -503,4 +503,68 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
     else mount();
+})();
+
+/* The right answers, marked in green for the reviewer (review only; Lin, 30 Nov 2026: "Provide the answers for
+   comprehension questions at the comprehension questions page so they can pass this page easily"). window.REVIEW.keys
+   (tools/build_review.py answer_keys, from tasks/content.py) holds each comprehension question by its field and words
+   and each practice question by its words; P's practice keys also come from the capture (REVIEW.control). Marks:
+   P's radio labels and S's answer buttons get the class rv-right (review.css); a number gets a note under its box;
+   S's practice answers in the footer are marked while their question is the last message. Nothing is picked or
+   filled in for the reviewer. */
+(function () {
+    var R = window.REVIEW || {}, KEYS = R.keys || [];
+    if (!KEYS.length && !R.control) return;
+    function norm(s) { return (s || '').replace(/\s+/g, ' ').replace(/^\d+\.\s+/, '').trim(); }
+    var byField = {}, byQ = {}, checks = [];
+    KEYS.forEach(function (k) {
+        if (k.field) byField[k.field] = k;
+        if (k.kind === 'check') checks.push(k); else byQ[norm(k.q)] = k;
+    });
+    function note(after, text) {
+        if (!after || (after.nextElementSibling && after.nextElementSibling.classList.contains('rv-key'))) return;
+        var d = document.createElement('div');
+        d.className = 'rv-key';
+        d.textContent = 'Right answer: ' + text;
+        after.parentNode.insertBefore(d, after.nextSibling);
+    }
+    function right(el) { if (el && !el.classList.contains('rv-right')) el.classList.add('rv-right'); }
+    function radio(name, value) {          // P: the label of the radio with this value
+        var r = document.querySelector('input[type=radio][name="' + name + '"][value="' + value + '"]');
+        if (!r) return false;
+        right((r.id && document.querySelector('label[for="' + r.id + '"]')) || r.closest('.form-check') || r.parentElement);
+        return true;
+    }
+    function mark() {
+        // P: the comprehension questions by field, and the practice questions by the captured key
+        Object.keys(byField).forEach(function (f) {
+            var k = byField[f], inp = document.querySelector('input[name="' + f + '"]');
+            if (!inp || inp.closest('.chat-shell')) return;
+            if (inp.type === 'radio') radio(f, k.code); else note(inp, k.a);
+        });
+        if (R.control) Object.keys(R.control).forEach(function (n) { radio(n, R.control[n].correct); });
+        // S: question cards (one question, or the page of questions in S's look), by field or by the question's words
+        document.querySelectorAll('.chat-shell .msg.qcard').forEach(function (card) {
+            var k = byField[card.getAttribute('data-f')], qt = card.querySelector('.q-text');
+            if (!k && qt) k = byQ[norm(qt.textContent)];
+            if (!k) return;
+            if (k.kind === 'number') note(card.querySelector('.numask') || card.querySelector('input'), k.a);
+            else right(card.querySelector('.q-opts .reply[data-log="' + k.code + '"]'));
+        });
+        // S: a practice question, asked by Casey, answered with the footer's buttons
+        var msgs = document.querySelectorAll('#chat-inner .msg:not(.me)'), last = msgs[msgs.length - 1];
+        var said = last ? norm(last.textContent) : '';
+        checks.forEach(function (k) {
+            if (said.indexOf(norm(k.q)) < 0) return;
+            document.querySelectorAll('#rmain .reply.answer').forEach(function (b) {
+                if (norm(b.textContent) === norm(k.a)) right(b);
+            });
+        });
+    }
+    function start() {
+        mark();
+        new MutationObserver(function () { mark(); }).observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
 })();
