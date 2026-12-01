@@ -80,6 +80,12 @@
         if (t && V.theme) V.theme = t;
         var pr = sessionStorage.getItem(PREV + R.file);
         if (pr !== null && V.prev_reply) V.prev_reply = pr;
+        // review copy only (Lin, 1 Dec 2026: "just make the information appear at once, box by box ... not line by
+        // line, to save time"): every message of Casey's appears whole, one after another; the study is unchanged
+        V.reveal = 'marked';
+        Object.keys(V.sections || {}).forEach(function (k) {
+            ((V.sections[k] || {}).beats || []).forEach(function (b) { if (b) b.s_slow = []; });
+        });
     };
     document.addEventListener('DOMContentLoaded', function () {
         var t = localStorage.getItem(THEME), el = document.querySelector('.lucid.chat');

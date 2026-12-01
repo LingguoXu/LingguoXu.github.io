@@ -503,6 +503,28 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
     else mount();
+    // the last page: what to do with the comments, and the button to download them (Lin, 1 Dec 2026: "the instruction
+    // and download comment button should be on the final page's screen")
+    (function endBox() {
+        var RR = window.REVIEW || {};
+        if (!RR.total || RR.n !== RR.total) return;
+        function put() {
+            if (document.getElementById('rv-end')) return;
+            var d = document.createElement('div');
+            d.id = 'rv-end';
+            d.style.cssText = 'max-width:40rem;margin:1rem auto;padding:1rem 1.25rem;border:2px solid #f2c94c;border-radius:10px;' +
+                'background:#fffbea;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#222;position:relative;z-index:5';
+            d.innerHTML = '<p style="margin:0 0 .6rem;font-weight:700">This is the last page. Thank you for reviewing!</p>' +
+                '<p style="margin:0 0 .8rem">Your comments are kept in this browser only. Please download them and email the file to Lin.</p>' +
+                '<button type="button" id="rv-end-dl" style="font:inherit;font-weight:700;padding:.5rem 1rem;border:0;border-radius:8px;' +
+                'background:#f2c94c;color:#222;cursor:pointer">Download my comments</button> <span id="rv-end-n" style="margin-left:.5rem;color:#555"></span>';
+            document.body.insertBefore(d, document.body.firstChild);
+            var n = live(all()).length;
+            document.getElementById('rv-end-n').textContent = n + (n === 1 ? ' comment' : ' comments');
+            document.getElementById('rv-end-dl').addEventListener('click', function () { csv(); });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
+    })();
 })();
 
 /* The right answers, marked in green for the reviewer (review only; Lin, 30 Nov 2026: "Provide the answers for
@@ -539,7 +561,9 @@
         // P: the comprehension questions by field, and the practice questions by the captured key
         Object.keys(byField).forEach(function (f) {
             var k = byField[f], inp = document.querySelector('input[name="' + f + '"]');
-            if (!inp || inp.closest('.chat-shell')) return;
+            // not S's hidden answer fields (their notes made a column of right answers at the side; Lin, 1 Dec 2026:
+            // "remove the right answer panel on right side of the page, you already have it under the questions")
+            if (!inp || inp.closest('.chat-shell') || inp.type === 'hidden') return;
             if (inp.type === 'radio') radio(f, k.code); else note(inp, k.a);
         });
         if (R.control) Object.keys(R.control).forEach(function (n) { radio(n, R.control[n].correct); });
