@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tranvinium and anticipated worry | Lingguo Xu</title>
+  <style>
+    :root {
+      --teal: #1B6B69;
+      --teal-dark: #134E4D;
+      --border: #B8B0A6;
+      --text-primary: #1A2422;
+      --text-secondary: #3D5250;
+      --font-heading: 'Source Serif 4', Georgia, serif;
+      --paper: #FAF9F6;
+      font-size: clamp(16px, 1.45vw, 21px);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--text-primary); font: 1rem/1.45 'DM Sans', system-ui, sans-serif; }
+    main { width: min(64rem, 100%); margin: auto; padding: clamp(1.25rem, 4vh, 3rem) clamp(1rem, 5vw, 4rem) 2rem; }
+    .context { margin: 0 0 .35rem; font-size: .78rem; font-weight: 650; color: var(--teal-dark); }
+    h1 { margin: 0; font: normal clamp(1.85rem, 3.8vw, 2.9rem)/1.12 var(--font-heading); }
+    .intro { max-width: 49rem; margin: .7rem 0 1.3rem; color: var(--text-secondary); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .6rem; }
+    .views { display: inline-flex; border: 1px solid #B8C9C4; border-radius: .4rem; overflow: hidden; }
+    button, select { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    .views button, #replay { font-size: .84rem; font-weight: 600; min-height: 2.45rem; padding: .4rem .9rem; }
+    .views button { background: transparent; color: var(--teal-dark); }
+    .views button[aria-pressed="true"] { color: white; background: var(--teal-dark); }
+    #replay { background: transparent; color: var(--teal-dark); border: 1px solid #9AAEA8; border-radius: .4rem; }
+    button:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid #865320; outline-offset: 2px; }
+    .views button:focus-visible { outline-offset: -3px; }
+    .tv-plot { min-height: 18rem; border: 1px solid #D7DED9; border-radius: .65rem; padding: 1.25rem 1.1rem; background: white; }
+    details { margin-top: .8rem; color: var(--text-secondary); font-size: .82rem; }
+    summary { cursor: pointer; width: fit-content; font-weight: 600; color: var(--teal-dark); }
+    .ratings { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin-top: .7rem; }
+    label { display: grid; gap: .2rem; }
+    select { color: var(--text-primary); padding: .35rem .6rem; border: 1px solid #9AAEA8; border-radius: .3rem; background: white; }
+    @media (max-width: 600px) {
+      main { padding: 1rem .75rem 1.2rem; }
+      .tv-plot { padding: 1rem .7rem; }
+      .views button, #replay { padding-inline: .6rem; }
+    }
+    .term-ticks {
+        display: flex; justify-content: space-between;
+        width: 100%; margin-top: 0;
+        pointer-events: none; padding: 0 12px;
+    }
+    .term-ticks .term-tick {
+        border-radius: 1px;
+        flex: 0 0 auto;
+        width: 2px;
+    }
+    .term-ticks .tick-major {
+        height: 14px;
+        background: rgba(0, 0, 0, 0.45);
+    }
+    .term-ticks .tick-minor {
+        height: 8px;
+        background: rgba(0, 0, 0, 0.32);
+        margin-top: 6px;
+    }
+    .term-anchor-labels {
+        position: relative;
+        width: calc(100% - 24px);
+        margin: 2px 12px 0;
+        min-height: 2.2em;
+        pointer-events: none;
+        overflow: visible;
+    }
+    .term-anchor-label {
+        position: absolute;
+        top: 0;
+        transform: translateX(-50%);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        text-align: center;
+        line-height: 1.25;
+        max-width: 110px;
+        white-space: normal;
+        word-wrap: normal;
+        overflow-wrap: normal;
+    }
+    .tv-item-title {
+        font-family: var(--font-heading);
+        font-size: 1rem; font-weight: 600; line-height: 1.4;
+        color: var(--text-primary);
+        text-align: center; margin: 0 0 12px;
+    }
+    .tv-row-label {
+        font-size: 0.9rem; font-weight: 600;
+        color: var(--text-secondary);
+        text-align: center; margin: 0 0 14px;
+    }
+    .tv-row-label.tv-with-label { color: var(--teal-dark); }
+    .tv-scale { padding: 0 40px; }
+    .tv-plot .term-anchor-labels { min-height: 2.4em; margin: 4px 12px 0; }
+    .tv-plot .term-anchor-label { font-size: 0.76rem; max-width: 130px; line-height: 1.15; }
+    .tv-plot .term-anchor-label.tick-label-first,
+    .tv-plot .term-anchor-label.tick-label-last { transform: translateX(-50%); text-align: center; }
+    @media (max-width: 900px) {
+        .tv-scale { padding: 0 36px; }
+        .tv-plot .term-anchor-label { font-size: 0.7rem; }
+    }
+    .tv-scale-inner { position: relative; }
+    .tv-track {
+        position: relative; height: 8px; border-radius: 4px;
+        background: linear-gradient(to right, var(--border), var(--teal));
+    }
+    .tv-thumb, .tv-start {
+        position: absolute; top: 50%;
+        width: 24px; height: 24px; border-radius: 50%;
+        transform: translate(-50%, -50%);
+    }
+    .tv-thumb {
+        background: var(--teal); border: 3px solid white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 2;
+    }
+    .tv-start {
+        background: white; border: 3px solid var(--teal);
+        z-index: 1; display: none; transition: opacity 500ms ease;
+    }
+    .tv-start.gone { opacity: 0; }
+    .tv-label-value {
+        font-family: var(--font-heading);
+        font-size: 1.05rem; font-weight: 600;
+        color: var(--teal-dark); margin-left: 3px;
+    }
+    .tv-label-value .anchor-plus { font-size: 1.1em; font-weight: 700; color: var(--teal-dark); margin-left: 1px; }
+    .tv-arrow {
+        display: flex; justify-content: center;
+        margin: 8px 0 6px; color: var(--teal-dark);
+    }
+    .tv-fade { opacity: 0; transition: opacity 800ms ease; }
+    .tv-fade.in { opacity: 1; }
+    @media (max-width: 768px) {
+        .tv-scale { padding: 0; }
+        .tv-plot .term-anchor-label { font-size: 0.68rem; max-width: 92px; }
+        .tv-plot .term-anchor-label.tick-label-first { transform: translateX(-12px); text-align: left; }
+        .tv-plot .term-anchor-label.tick-label-last { transform: translateX(calc(-100% + 12px)); text-align: right; }
+        .tv-item-title { font-size: 0.95rem; }
+        .tv-row-label { font-size: 0.85rem; }
+    }
+    @media (pointer: coarse) {
+        .tv-track { height: 12px; }
+        .tv-thumb, .tv-start { width: 40px; height: 40px; }
+        .tv-thumb { border-width: 4px; }
+        .tv-start { border-width: 4px; }
+    }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="context">Experiment 3 · Coping treatment</p>
+      <h1>Tranvinium and anticipated worry</h1>
+      <p class="intro">The doctor uses the participant’s earlier ratings to illustrate how a hypothetical medication would affect worry during a 12-month wait.</p>
+    </header>
+    <div class="toolbar">
+      <div class="views" role="group" aria-label="Show one scale">
+        <button type="button" id="frequency-view" aria-pressed="true">Frequency</button>
+        <button type="button" id="intensity-view" aria-pressed="false">Intensity</button>
+      </div>
+      <button type="button" id="replay">Replay both</button>
+    </div>
+    <section id="plot" class="tv-plot" aria-label="Illustrative participant display" aria-live="polite"></section>
+    <noscript>Enable JavaScript to play the slider demonstration.</noscript>
+    <details>
+      <summary>Change example ratings</summary>
+      <div class="ratings">
+        <label>Frequency of worry <select id="frequency-rating"></select></label>
+        <label>Intensity of distress <select id="intensity-rating"></select></label>
+      </div>
+    </details>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    const TARGET = 2; // Second named point on each scale.
+    const MOVE_MS = 4000;
+    function buildAnchorList(named) {
+        var out = [named[0]];
+        for (var i = 1; i < named.length; i++) { out.push(named[i - 1] + ' +'); out.push(named[i]); }
+        return out;
+    }
+    function buildMajorIndices(named) {
+        var idx = [];
+        for (var i = 0; i < named.length; i++) idx.push(2 * i);
+        return idx;
+    }
+    var FREQ_NAMED = ['Almost never', 'Rarely', 'Occasionally', 'Sometimes', 'Often', 'Very often', 'Almost always'];
+    var DISTRESS_NAMED = ['Not distressing at all', 'Slightly distressing', 'Mildly distressing',
+                          'Moderately distressing', 'Quite distressing', 'Very distressing',
+                          'Extremely distressing', 'Overwhelmingly distressing'];
+    var FREQ_TICK_LABELS = { 0: 'Almost<br>never', 12: 'Almost<br>always' };
+    var DISTRESS_TICK_LABELS = { 0: 'Not<br>distressing<br>at all', 2: 'Slightly', 4: 'Mildly',
+                                 6: 'Moderately', 8: 'Quite', 10: 'Very', 12: 'Extremely', 14: 'Overwhelmingly' };
+    var ITEMS = [
+        { key: 'frequency',
+          title: 'How often you would worry about the bad outcome during the wait',
+          terms: buildAnchorList(FREQ_NAMED), majors: buildMajorIndices(FREQ_NAMED),
+          tickLabels: FREQ_TICK_LABELS, own: 8 },
+        { key: 'intensity',
+          title: 'How distressing it would feel to think about the bad outcome',
+          terms: buildAnchorList(DISTRESS_NAMED), majors: buildMajorIndices(DISTRESS_NAMED),
+          tickLabels: DISTRESS_TICK_LABELS, own: 10 }
+    ];
+
+    function termHtml(s) {
+        return s.replace(/(\s)(\+)$/, '$1<span class="anchor-plus">$2</span>');
+    }
+    function pos(item, stopFloat) {
+        var f = stopFloat / (item.terms.length - 1);
+        return 'calc(12px + (100% - 24px) * ' + f.toFixed(4) + ')';
+    }
+    var ARROW_SVG = '<svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 2 V25 M4 17 L13 27 L22 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    function scaleHtml(item, withStart) {
+        var n = item.terms.length, ticks = '', labels = '';
+        for (var i = 0; i < n; i++) {
+            ticks += '<span class="term-tick ' + (item.majors.indexOf(i) !== -1 ? 'tick-major' : 'tick-minor') + '"></span>';
+        }
+        item.majors.forEach(function(i) {
+            var txt = (item.tickLabels[i] != null) ? item.tickLabels[i] : item.terms[i];
+            var cls = (i === 0) ? ' tick-label-first' : (i === n - 1) ? ' tick-label-last' : '';
+            labels += '<span class="term-anchor-label' + cls + '" style="left:' + (i / (n - 1) * 100) + '%">' + txt + '</span>';
+        });
+        return '<div class="tv-scale"><div class="tv-scale-inner">' +
+                 '<div class="tv-track">' + (withStart ? '<span class="tv-start"></span>' : '') + '<span class="tv-thumb"></span></div>' +
+                 '<div class="term-ticks">' + ticks + '</div>' +
+                 '<div class="term-anchor-labels">' + labels + '</div>' +
+               '</div></div>';
+    }
+    var LABEL_ROWS_EM = [0, 1.9, 3.8, 5.7];
+    function placeLabels(box) {
+        var labels = Array.prototype.slice.call(box.querySelectorAll('.term-anchor-label'));
+        var placed = [], bottom = 0;
+        var boxTop = box.getBoundingClientRect().top;
+        labels.forEach(function(l) {
+            for (var r = 0; r < LABEL_ROWS_EM.length; r++) {
+                l.style.top = LABEL_ROWS_EM[r] + 'em';
+                var b = l.getBoundingClientRect();
+                var hit = placed.some(function(q) {
+                    return b.left < q.right + 6 && b.right > q.left - 6 &&
+                           b.top < q.bottom + 1 && b.bottom > q.top - 1;
+                });
+                if (!hit || r === LABEL_ROWS_EM.length - 1) {
+                    placed.push(b);
+                    bottom = Math.max(bottom, b.bottom - boxTop);
+                    break;
+                }
+            }
+        });
+        var toCss = box.offsetWidth / (box.getBoundingClientRect().width || 1);
+        box.style.minHeight = Math.ceil(bottom * toCss + 4) + 'px';
+    }
+
+    function itemNode(item) {
+        var own = item.showOwn
+            ? '<div class="tv-row tv-own"><div class="tv-row-label">Your answer: <span class="tv-label-value">' +
+                termHtml(item.terms[item.own]) + '</span></div>' + scaleHtml(item, false) + '</div>' +
+              '<div class="tv-arrow">' + ARROW_SVG + '</div>'
+            : '';
+        var d = document.createElement('div');
+        d.className = 'tv-item';
+        d.id = 'tv-item-' + item.key;
+        d.innerHTML =
+            '<div class="tv-item-title">' + item.title + '</div>' + own +
+            '<div class="tv-row-label tv-with-label">With Tranvinium: <span class="tv-label-value">' +
+              termHtml(item.terms[item.end]) + '</span></div>' +
+            '<div class="tv-row tv-with">' + scaleHtml(item, true) + '</div>';
+        if (item.showOwn) {
+            d.querySelector('.tv-own .tv-thumb').style.left = pos(item, item.own);
+        }
+        var w = d.querySelector('.tv-with');
+        w.querySelector('.tv-thumb').style.left = pos(item, item.start);
+        w.querySelector('.tv-start').style.left = pos(item, item.start);
+        return d;
+    }
+    function movePointer(item, w, onDone) {
+        var thumb = w.querySelector('.tv-thumb');
+        var elapsed = 0, last = null;
+        function frame(ts) {
+            if (!w.isConnected) return;
+            if (last === null) last = ts;
+            elapsed += Math.min(ts - last, 100);
+            last = ts;
+            var p = Math.min(1, elapsed / MOVE_MS);
+            var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            thumb.style.left = pos(item, item.start + (item.end - item.start) * e);
+            if (p < 1) { requestAnimationFrame(frame); }
+            else { onDone(); }
+        }
+        requestAnimationFrame(frame);
+    }
+    function runItem(plot, item, onDone) {
+        var node = itemNode(item);
+        var parts = [node.querySelector('.tv-arrow'), node.querySelector('.tv-with-label'), node.querySelector('.tv-with')];
+        node.classList.add('tv-fade');
+        parts.forEach(function(el) { if (el) el.classList.add('tv-fade'); });
+        plot.appendChild(node);
+        node.querySelectorAll('.term-anchor-labels').forEach(placeLabels);
+
+        requestAnimationFrame(function() { requestAnimationFrame(function() { node.classList.add('in'); }); });
+        var steps = parts.filter(Boolean);
+        (function reveal(i) {
+            if (i >= steps.length) {
+                var w = node.querySelector('.tv-with');
+                if (!item.moves) { after(600, onDone); return; }
+                var startMark = w.querySelector('.tv-start');
+                startMark.style.display = 'block';
+                after(700, function() {
+                    movePointer(item, w, function() {
+                        startMark.classList.add('gone');
+                        after(700, onDone);
+                    });
+                });
+                return;
+            }
+            after(1100, function() {
+                steps[i].classList.add('in');
+                reveal(i + 1);
+            });
+        })(0);
+    }
+
+    const plot = document.getElementById('plot');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pending = new Set();
+    function after(delay, action) {
+        const timer = setTimeout(() => {
+            pending.delete(timer);
+            action();
+        }, delay);
+        pending.add(timer);
+    }
+
+    function layout() {
+        plot.querySelectorAll('.term-anchor-labels').forEach(placeLabels);
+    }
+
+    function play(index, playBoth = false) {
+        pending.forEach(clearTimeout);
+        pending.clear();
+        plot.replaceChildren();
+        ITEMS.forEach((item, i) => {
+            item.own = Number(document.getElementById(item.key + '-rating').value);
+            item.showOwn = item.own >= TARGET;
+            item.moves = item.own > TARGET && !reducedMotion.matches;
+            item.start = item.moves ? item.own : TARGET;
+            item.end = TARGET;
+            document.getElementById(item.key + '-view').setAttribute('aria-pressed', String(i === index));
+        });
+
+        const next = () => {
+            if (playBoth && index === 0) play(1);
+        };
+        if (ITEMS.some(item => item.moves)) {
+            runItem(plot, ITEMS[index], next);
+        } else {
+            plot.appendChild(itemNode(ITEMS[index]));
+            layout();
+            // Give a reduced-motion viewer time to read each complete scale.
+            after(reducedMotion.matches ? 7000 : 1500, next);
+        }
+    }
+
+    ITEMS.forEach((item, index) => {
+        const select = document.getElementById(item.key + '-rating');
+        item.terms.forEach((term, stop) => select.add(new Option(term, String(stop))));
+        select.value = String(item.own);
+        select.addEventListener('change', () => play(index));
+        document.getElementById(item.key + '-view').addEventListener('click', () => play(index));
+    });
+    document.getElementById('replay').addEventListener('click', () => play(0, true));
+    window.addEventListener('resize', layout);
+    if (document.fonts) document.fonts.ready.then(layout);
+    reducedMotion.addEventListener('change', () => {
+        const index = ITEMS.findIndex(item =>
+            document.getElementById(item.key + '-view').getAttribute('aria-pressed') === 'true');
+        play(index);
+    });
+    play(0, true);
+  })();
+  </script>
+</body>
+</html>
