@@ -14,10 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261008">
+  <link rel="stylesheet" href="styles.css?v=20261218">
+  <link rel="stylesheet" href="cv-print.css" media="print">
 </head>
 <body>
-<div class="site-wrap">
+<div class="site-wrap cv-page">
 
   <!-- ══ SIDEBAR ══ -->
   <aside class="sidebar">
@@ -62,8 +63,16 @@
   <!-- ══ MAIN ══ -->
   <main class="main">
 
-    <section class="sec" style="padding-top:4rem;">
-      <a href="index.html" class="lnk lnk-pdf" style="margin-bottom:1.25rem;">← Back to home</a>
+    <section class="sec">
+      <div class="cv-actions">
+        <a href="index.html">← Back to home</a>
+        <a class="btn btn-dark cv-download" href="files/Lingguo_Xu_CV.pdf" download>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+          </svg>
+          Download CV (PDF)
+        </a>
+      </div>
       <div class="cv-doc">
 
         <!-- Header -->
@@ -143,7 +152,7 @@
           <div class="cv-entry">
             <div class="cv-entry-header">
               <span class="cv-entry-title">Anticipatory Utility as a Buffer Against Consumption Delays</span>
-              <span class="cv-entry-year">Under review · <em>J. Econ. Behavior &amp; Organization</em></span>
+              <span class="cv-entry-year">Working paper</span>
             </div>
             <div class="cv-entry-detail">Sole authored.
               <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5821582" target="_blank" rel="noopener">[SSRN]</a>
@@ -170,7 +179,7 @@
             </p>
           </div>
 
-          <p style="font-family:var(--font-mono);font-size:.78rem;color:var(--muted);margin:1.5rem 0 .75rem;text-transform:uppercase;letter-spacing:.05em;">Works in Progress</p>
+          <p class="cv-wip" style="font-family:var(--font-mono);font-size:.78rem;color:var(--muted);margin:1.5rem 0 .75rem;text-transform:uppercase;letter-spacing:.05em;">Works in Progress</p>
 
           <div class="cv-entry">
             <div class="cv-entry-header">
@@ -389,7 +398,7 @@
 
         <hr style="border:none;border-top:1px solid var(--border);margin:2rem 0 1rem;">
         <p style="font-size:.78rem;color:var(--muted);text-align:center;">
-          Last updated October 2026 · <a href="index.html">← Back to home</a>
+          Last updated December 2026 <span>· <a href="index.html">← Back to home</a></span>
         </p>
       </div>
     </section>

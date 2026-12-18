@@ -1,0 +1,40 @@
+/* Print the CV alone, with page numbers in the downloadable copy. */
+@page {
+  size: letter;
+  margin: .55in .7in .65in;
+  @bottom-right {
+    content: "Lingguo Xu · CV · " counter(page) " / " counter(pages);
+    font: 9pt var(--font-sans);
+    color: #475569;
+  }
+}
+
+:root { --muted: #475569; --blue: #22518c; }
+html { font-size: 15px; }
+body { background: white; line-height: 1.35; }
+.sidebar, .site-footer, .cv-actions, .cv-doc > p:last-child span,
+.cv-entry-detail a[href="#"], #cv-teaching a[href="#"] { display: none; }
+.cv-entry-title a[href="#"] { color: inherit; display: contents; }
+.site-wrap { display: block; min-height: 0; }
+.main { margin: 0; }
+.cv-page .sec, .cv-doc {
+  padding: 0;
+  max-width: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.cv-contact-row { margin-bottom: .8rem; padding-bottom: .8rem; }
+.cv-doc .lead { margin-bottom: 1rem !important; }
+.cv-sec { margin-bottom: 1.15rem; }
+.cv-sec-title { padding-bottom: .2rem; margin-bottom: .6rem; break-after: avoid; }
+.cv-entry { margin-bottom: .65rem; break-inside: avoid; }
+.cv-entry-header { flex-wrap: nowrap; }
+.cv-entry-year { white-space: nowrap; }
+.cv-entry-detail { line-height: 1.35; }
+.cv-doc li, .cv-doc p { line-height: 1.45 !important; }
+.cv-sec > p:has(+ ul), #cv-research > p { break-after: avoid; }
+.cv-sec ul { break-inside: avoid; }
+#cv-teaching ul { margin-bottom: .6rem !important; }
+.cv-wip { break-before: page; margin-top: 0 !important; }
+#cv-awards { break-inside: avoid; }

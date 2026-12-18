@@ -479,6 +479,22 @@ h4 { font-size: 1.05rem; font-weight: 600; }
 }
 
 /* ── CV page ─────────────────────────────────────────────── */
+.cv-page .sec { padding-top: 2.5rem; }
+.cv-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  font-size: .9rem;
+  margin-bottom: 1.25rem;
+}
+.cv-download {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem 1.1rem;
+}
 .cv-doc {
   background: var(--card);
   border: 1px solid var(--border);
@@ -555,7 +571,14 @@ h4 { font-size: 1.05rem; font-weight: 600; }
 
   .hero h1 { font-size: 2.2rem; }
   .sec { padding: 3rem 6% 2.5rem; }
+  /* Keep the CV and download above the long sidebar on phones. */
+  .cv-page { flex-direction: column-reverse; }
+  .cv-page .sec { padding-top: 1.25rem; }
+  .cv-actions { font-size: .8rem; }
+  .cv-download { font-size: .85rem; padding: .7rem .8rem; }
   .cv-doc { padding: 2rem 1.5rem; }
+  .cv-name { font-size: min(9.8vw, 2.5rem); }
+  .cv-contact-row { row-gap: .4rem; }
   .cv-entry-year { flex-shrink: 1; text-align: right; }
   .stat-grid { grid-template-columns: 1fr 1fr; }
   .skills-grid { grid-template-columns: 1fr 1fr; }
