@@ -31,15 +31,415 @@ article,aside{min-width:0}
 #controls button{min-height:36px}#seek{height:28px}
 #title+div{white-space:nowrap}#controls{min-height:50px}
 @media(max-width:580px){main{padding:14px 12px}header{gap:10px;padding-bottom:12px;margin-bottom:16px}h1{font-size:32px}#title{font-size:26px}.current{gap:4px 10px}#progress{font-size:12px}#controls{padding:4px 9px;font-size:14px}#queue b{font-size:20px}#queue button{grid-template-columns:36% 1fr}#read{margin-top:10px}.stage{gap:20px}}
+/* Film-specific notes, below the player and queue. */
+#notes{margin-top:30px;border-top:1px solid var(--line);padding-top:23px;scroll-margin-top:16px}
+#notes h2{font-size:29px}
+#notes>p{color:var(--muted);font-size:15px;margin:7px 0 19px;max-width:78ch}
+#notes details{border-top:1px solid var(--line)}
+#notes summary{display:flex;align-items:center;gap:18px;list-style:none;min-height:62px;color:var(--ink);padding:10px}
+#notes summary::-webkit-details-marker{display:none}
+#notes summary::after{content:"+";font:24px/1 Georgia,serif;color:var(--red);width:1em;text-align:center}
+#notes details[open]>summary::after{content:"−"}
+#notes summary:hover,#notes details[open]>summary{background:#f2e8d8}
+#notes summary b{font:normal 23px/1.25 Georgia,serif;letter-spacing:-.02em}
+#notes summary small{margin-left:auto;white-space:nowrap}
+#notes summary span{font-size:12px;color:var(--red);font-weight:600;letter-spacing:.08em}
+.note-list{padding:0;margin:0;list-style:none}
+.entry{display:grid;grid-template-columns:minmax(154px,1fr) minmax(0,3fr) minmax(236px,1.4fr);align-items:start;gap:20px;border-top:1px solid #e4dacb;padding:17px 10px;scroll-margin:5rem 0}
+.entry h3{font:600 16px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;margin:0}
+.entry p,#inspection p{margin:0;font-size:15px;line-height:1.5;max-width:72ch}
+.entry .kind{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.entry:focus-within{background:#f6edde}
+.stamps{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.stamps button{line-height:1;padding:10px 8px;border-radius:4px;border:1px solid #cdbca7;background:#fffaf1;color:var(--red);font-variant-numeric:tabular-nums;font-size:14px;font-weight:550}
+.stamps button:hover{background:#efdfc7}
+.stamps button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.origin{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding:14px 10px 20px;margin:0}
+.origin strong{color:var(--ink);margin-right:6px}
+#inspection{border-left:3px solid var(--red);padding:11px 14px 13px;background:#f0e5d4;margin-top:10px}
+#inspection .row{gap:5px 16px}
+#inspection .stamps{justify-content:flex-start}
+#inspection p{margin:5px 0 10px}
+#return-note{color:var(--red);padding:4px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#player{scroll-margin-top:8px}
+@media(max-width:1060px){.entry{grid-template-columns:1fr 2.6fr;gap:9px 18px}.entry .stamps{grid-column:2;justify-content:flex-start}}
+@media(max-width:650px){#notes summary{gap:10px;padding:10px 4px}#notes summary b{font-size:20px}#notes summary small{font-size:13px}#notes summary::after{width:16px}.entry{display:block;padding:16px 5px}.entry h3,.entry .kind{display:inline}.entry .kind{margin-left:8px}.entry p{margin:4px 0 10px}.stamps button{padding:12px 9px}.origin{padding-left:5px}#inspection{padding:8px 10px 12px}#notes h2{font-size:26px}#notes{margin-top:15px}}
+
+#notes .possible{font-size:14px;margin-top:-8px}
 </style></head>
-<body><main><header><div><div class="mini">Five short films · 25 minutes</div><h1>Five painted stories</h1></div><nav><a href="#credits">Sources and credits</a></nav></header>
+<body><main><header><div><div class="mini">Five short films · 25 minutes</div><h1>Five painted stories</h1></div><nav><a href="#notes">Continuity notes</a><a href="#credits">Sources and credits</a></nav></header>
 <section class="stage">
 <article><div id="player"><video id="screen" controls playsinline preload="none" controlslist="nodownload" aria-label="Current film" poster="Images/Checking_Out.jpg" src="video/Checking_Out.mp4"></video><button id="start" aria-label="Play film"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4.8Q8 3 10.3 4.3L28 14.9Q30 16 28 17.2L10 27.6Q8 29 8 26.6Z" fill="currentColor"/></svg></button><div id="notice" role="status" hidden></div>
 <div id="controls" hidden><button id="play">▶ Play</button><input type="range" id="seek" min="0" max="300" step=".05" value="0" aria-label="Playback position"><span id="progress">00:00 / 05:00</span><button id="full">Full screen</button></div></div>
+<div id="inspection" hidden>
+ <div class="row"><strong id="inspection-title"></strong><button type="button" id="return-note">Back to notes</button></div>
+ <p id="inspection-text"></p>
+ <div class="stamps" role="group" aria-label="Compare shots" id="compare"></div>
+</div>
 <div class="row current"><h2 id="title">Checking Out</h2><div><small id="count"></small></div></div><p id="deck"></p>
 
 <details id="read"><summary>Read along or jump to a line</summary><div id="list"></div></details></article>
 <aside><div class="row tools"><label><input type="checkbox" id="auto" checked> Play in sequence</label><button id="next">Next film</button></div><div id="queue"></div><p class="instructions">These films are silent. The dialogue and narration appear on the paintings.</p></aside></section>
+<section id="notes" aria-labelledby="notes-heading">
+<h2 id="notes-heading">Continuity notes</h2>
+<p><strong>Contains spoilers.</strong> Open a film to see where the drawings or dialogue differ. Select a time to pause on that shot. You can compare the other shots below the player.</p>
+<p class="possible">Entries marked “Possible gap” may reflect something that happened between shots.</p>
+<details data-film="0" id="notes-checking-out">
+<summary><span>01</span><b>Checking Out</b><small>13 notes</small></summary>
+<ul class="note-list">
+<li class="entry">
+ <div><h3>Gus’s watch</h3><span class="kind">Visual continuity</span></div>
+ <p>Gus wears a watch on his left wrist as he holds the saucer. His wrist is bare when he points to the door. The watch is back when Iris holds up the glasses.</p>
+ <div class="stamps"><button type="button" data-sec="18" aria-label="Checking Out, Gus’s watch, 00:18">00:18</button><button type="button" data-sec="36" aria-label="Checking Out, Gus’s watch, 00:36">00:36</button><button type="button" data-sec="92" aria-label="Checking Out, Gus’s watch, 01:32">01:32</button></div>
+</li>
+<li class="entry">
+ <div><h3>Lobby furniture</h3><span class="kind">Visual continuity</span></div>
+ <p>Looking out from reception, the pink chair and flowers are left of the doors. In the security view looking out, they sit on the right.</p>
+ <div class="stamps"><button type="button" data-sec="36" aria-label="Checking Out, Lobby furniture, 00:36">00:36</button><button type="button" data-sec="108" aria-label="Checking Out, Lobby furniture, 01:48">01:48</button></div>
+</li>
+<li class="entry">
+ <div><h3>The threshold</h3><span class="kind">Visual continuity</span></div>
+ <p>Red approaches a raised stone lip, then rolls over a flat brass strip. In the morning, steps lead down from the same entrance.</p>
+ <div class="stamps"><button type="button" data-sec="44" aria-label="Checking Out, The threshold, 00:44">00:44</button><button type="button" data-sec="49" aria-label="Checking Out, The threshold, 00:49">00:49</button><button type="button" data-sec="222" aria-label="Checking Out, The threshold, 03:42">03:42</button></div>
+</li>
+<li class="entry">
+ <div><h3>Red’s brushes</h3><span class="kind">Visual continuity</span></div>
+ <p>As Red passes the bicycle, a gap opens between the casing and its shadow. The spinning brushes look like legs holding it off the ground.</p>
+ <div class="stamps"><button type="button" data-sec="54" aria-label="Checking Out, Red’s brushes, 00:54">00:54</button></div>
+</li>
+<li class="entry">
+ <div><h3>At the café</h3><span class="kind">Visual continuity</span></div>
+ <p>The customer wears grey socks in the first view under the table. In the wider view the customer’s ankle is bare above the same brown shoe.</p>
+ <div class="stamps"><button type="button" data-sec="64" aria-label="Checking Out, At the café, 01:04">01:04</button><button type="button" data-sec="68" aria-label="Checking Out, At the café, 01:08">01:08</button></div>
+</li>
+<li class="entry">
+ <div><h3>Alfie’s lead</h3><span class="kind">Visual continuity</span></div>
+ <p>The taut blue lead runs up from the dog’s collar to the customer’s hand. In close-up it angles down and out of the picture.</p>
+ <div class="stamps"><button type="button" data-sec="68" aria-label="Checking Out, Alfie’s lead, 01:08">01:08</button><button type="button" data-sec="72" aria-label="Checking Out, Alfie’s lead, 01:12">01:12</button></div>
+</li>
+<li class="entry">
+ <div><h3>The last crumb</h3><span class="kind">Text and picture</span></div>
+ <p>The narration says Alfie watched the last crumb disappear. A chunk of biscuit and loose crumbs stay on the pavement between Alfie and Red.</p>
+ <div class="stamps"><button type="button" data-sec="72" aria-label="Checking Out, The last crumb, 01:12">01:12</button><button type="button" data-sec="76" aria-label="Checking Out, The last crumb, 01:16">01:16</button></div>
+</li>
+<li class="entry">
+ <div><h3>The replay</h3><span class="kind">Possible gap</span></div>
+ <p>Iris describes the suitcase leaving. The replay holds the man and suitcase inside the lobby, then cuts to Red at the door. The actual exit is missing from the replay.</p>
+ <div class="stamps"><button type="button" data-sec="108" aria-label="Checking Out, The replay, 01:48">01:48</button><button type="button" data-sec="112" aria-label="Checking Out, The replay, 01:52">01:52</button><button type="button" data-sec="117" aria-label="Checking Out, The replay, 01:57">01:57</button></div>
+</li>
+<li class="entry">
+ <div><h3>The search</h3><span class="kind">Possible gap</span></div>
+ <p>Iris asks to borrow Alfie. The caption says he led her to a bin, but the search shows Iris alone. The bin appears one shot later, on suddenly wet pavement.</p>
+ <div class="stamps"><button type="button" data-sec="142" aria-label="Checking Out, The search, 02:22">02:22</button><button type="button" data-sec="146" aria-label="Checking Out, The search, 02:26">02:26</button><button type="button" data-sec="150" aria-label="Checking Out, The search, 02:30">02:30</button></div>
+</li>
+<li class="entry">
+ <div><h3>Two passes</h3><span class="kind">Text and picture</span></div>
+ <p>The narrator counts two trips past Red. The view from the hedge shows a single pose of Iris’s legs with a moving torch beam.</p>
+ <div class="stamps"><button type="button" data-sec="159" aria-label="Checking Out, Two passes, 02:39">02:39</button></div>
+</li>
+<li class="entry">
+ <div><h3>Leaves on the lid</h3><span class="kind">Visual continuity</span></div>
+ <p>Leaves cover Red at night. The lid looks bare when Iris parts the hedge, has two large leaves in the close-up and is bare again when she stands up.</p>
+ <div class="stamps"><button type="button" data-sec="213" aria-label="Checking Out, Leaves on the lid, 03:33">03:33</button><button type="button" data-sec="245" aria-label="Checking Out, Leaves on the lid, 04:05">04:05</button><button type="button" data-sec="250" aria-label="Checking Out, Leaves on the lid, 04:10">04:10</button><button type="button" data-sec="258" aria-label="Checking Out, Leaves on the lid, 04:18">04:18</button></div>
+</li>
+<li class="entry">
+ <div><h3>Holding the branch</h3><span class="kind">Possible gap</span></div>
+ <p>Iris asks Gus to hold the branch. The hand lifting it in the close-up still has the gold-trimmed green cuff of Iris’s uniform.</p>
+ <div class="stamps"><button type="button" data-sec="245" aria-label="Checking Out, Holding the branch, 04:05">04:05</button><button type="button" data-sec="250" aria-label="Checking Out, Holding the branch, 04:10">04:10</button></div>
+</li>
+<li class="entry">
+ <div><h3>Tea and biscuits</h3><span class="kind">Possible gap</span></div>
+ <p>The tea and biscuits are on the counter before Gus asks what Iris wants. The next shot returns to her earlier pose brushing crumbs off her hands.</p>
+ <div class="stamps"><button type="button" data-sec="274" aria-label="Checking Out, Tea and biscuits, 04:34">04:34</button><button type="button" data-sec="278" aria-label="Checking Out, Tea and biscuits, 04:38">04:38</button><button type="button" data-sec="282" aria-label="Checking Out, Tea and biscuits, 04:42">04:42</button></div>
+</li>
+</ul>
+<p class="origin"><strong>About the adaptation</strong> The escape and recovery under a hedge come from news reports. The biscuit trail, the staff and the security replay were written for the film.</p>
+</details>
+<details data-film="1" id="notes-long-exposure">
+<summary><span>02</span><b>Long Exposure</b><small>16 notes</small></summary>
+<ul class="note-list">
+<li class="entry">
+ <div><h3>The missing loop</h3><span class="kind">Visual continuity</span></div>
+ <p>A red wrist loop hangs from the case as Mina hands it over. It disappears when Aki frames the picture, then returns before the dive.</p>
+ <div class="stamps"><button type="button" data-sec="21" aria-label="Long Exposure, The missing loop, 00:21">00:21</button><button type="button" data-sec="25" aria-label="Long Exposure, The missing loop, 00:25">00:25</button><button type="button" data-sec="39" aria-label="Long Exposure, The missing loop, 00:39">00:39</button></div>
+</li>
+<li class="entry">
+ <div><h3>The hat photograph</h3><span class="kind">Visual continuity</span></div>
+ <p>The photo on the laptop matches the close view of Mina. The phone shows a much wider view with more of her body and the rail, and the lighthouse sits closer to her hat.</p>
+ <div class="stamps"><button type="button" data-sec="31" aria-label="Long Exposure, The hat photograph, 00:31">00:31</button><button type="button" data-sec="186" aria-label="Long Exposure, The hat photograph, 03:06">03:06</button><button type="button" data-sec="199" aria-label="Long Exposure, The hat photograph, 03:19">03:19</button></div>
+</li>
+<li class="entry">
+ <div><h3>Camera controls</h3><span class="kind">Possible gap</span></div>
+ <p>One large round control is visible above the rear dial through the waterproof case. On the beach, the camera has two smaller buttons there. The housing may explain the difference.</p>
+ <div class="stamps"><button type="button" data-sec="47" aria-label="Long Exposure, Camera controls, 00:47">00:47</button><button type="button" data-sec="141" aria-label="Long Exposure, Camera controls, 02:21">02:21</button></div>
+</li>
+<li class="entry">
+ <div><h3>The slipping strap</h3><span class="kind">Text and picture</span></div>
+ <p>Before the caption says the strap slipped, the red loop is already hanging free of Mina’s wrist. In the video call Mina says she thought the loop was around her wrist.</p>
+ <div class="stamps"><button type="button" data-sec="51" aria-label="Long Exposure, The slipping strap, 00:51">00:51</button><button type="button" data-sec="55" aria-label="Long Exposure, The slipping strap, 00:55">00:55</button><button type="button" data-sec="240" aria-label="Long Exposure, The slipping strap, 04:00">04:00</button></div>
+</li>
+<li class="entry">
+ <div><h3>Back on the boat</h3><span class="kind">Visual continuity</span></div>
+ <p>The divers are in wetsuits. The wide shot of the search repeats the opening view with the striped shirt, sunhat and red top. The next cut brings the wetsuits back.</p>
+ <div class="stamps"><button type="button" data-sec="66" aria-label="Long Exposure, Back on the boat, 01:06">01:06</button><button type="button" data-sec="70" aria-label="Long Exposure, Back on the boat, 01:10">01:10</button><button type="button" data-sec="74" aria-label="Long Exposure, Back on the boat, 01:14">01:14</button></div>
+</li>
+<li class="entry">
+ <div><h3>Which end of the case?</h3><span class="kind">Visual continuity</span></div>
+ <p>The strap is on the left as the case washes ashore, on the right in the sand and back on the left in Jun’s hands. The lens stays on the right.</p>
+ <div class="stamps"><button type="button" data-sec="102" aria-label="Long Exposure, Which end of the case?, 01:42">01:42</button><button type="button" data-sec="123" aria-label="Long Exposure, Which end of the case?, 02:03">02:03</button><button type="button" data-sec="126" aria-label="Long Exposure, Which end of the case?, 02:06">02:06</button></div>
+</li>
+<li class="entry">
+ <div><h3>Rubbish bags</h3><span class="kind">Text and picture</span></div>
+ <p>Mr. Chen asks each pair to share a bag. Mei is holding one as Jun takes a roll. In the next shot each has a separate bag.</p>
+ <div class="stamps"><button type="button" data-sec="106" aria-label="Long Exposure, Rubbish bags, 01:46">01:46</button><button type="button" data-sec="109" aria-label="Long Exposure, Rubbish bags, 01:49">01:49</button></div>
+</li>
+<li class="entry">
+ <div><h3>Speech balloons</h3><span class="kind">Text and picture</span></div>
+ <p>Mei’s question points at Jun’s yellow glove. At the handover, Mina’s reply points towards the camera in Jun’s hands. The name tags identify the speakers.</p>
+ <div class="stamps"><button type="button" data-sec="119" aria-label="Long Exposure, Speech balloons, 01:59">01:59</button><button type="button" data-sec="265" aria-label="Long Exposure, Speech balloons, 04:25">04:25</button></div>
+</li>
+<li class="entry">
+ <div><h3>The dry camera</h3><span class="kind">Text and picture</span></div>
+ <p>The caption calls the inside of the case bone dry. Droplets are already visible on the black camera as it comes out.</p>
+ <div class="stamps"><button type="button" data-sec="134" aria-label="Long Exposure, The dry camera, 02:14">02:14</button></div>
+</li>
+<li class="entry">
+ <div><h3>A second strap</h3><span class="kind">Possible gap</span></div>
+ <p>The camera comes out of its case with no visible black strap. A black loop lies on the desk and hangs from the camera at the handover. The red strap belongs to the case.</p>
+ <div class="stamps"><button type="button" data-sec="134" aria-label="Long Exposure, A second strap, 02:14">02:14</button><button type="button" data-sec="148" aria-label="Long Exposure, A second strap, 02:28">02:28</button><button type="button" data-sec="265" aria-label="Long Exposure, A second strap, 04:25">04:25</button></div>
+</li>
+<li class="entry">
+ <div><h3>Across the desk</h3><span class="kind">Visual continuity</span></div>
+ <p>The view reverses from the back of the laptop to its screen. The camera still faces the viewer on the right, and a matching harbour light is visible behind both sides of the desk.</p>
+ <div class="stamps"><button type="button" data-sec="148" aria-label="Long Exposure, Across the desk, 02:28">02:28</button><button type="button" data-sec="186" aria-label="Long Exposure, Across the desk, 03:06">03:06</button></div>
+</li>
+<li class="entry">
+ <div><h3>The lighthouse clue</h3><span class="kind">Text and picture</span></div>
+ <p>Jun says the woman is standing right in front of the lighthouse. In the photograph the tower is well to the right of her hat.</p>
+ <div class="stamps"><button type="button" data-sec="167" aria-label="Long Exposure, The lighthouse clue, 02:47">02:47</button></div>
+</li>
+<li class="entry">
+ <div><h3>Mina’s desk</h3><span class="kind">Visual continuity</span></div>
+ <p>The hat, flowered mug and lamp switch from the left of the picture to the right and back again. Tokyo Tower stays on the right.</p>
+ <div class="stamps"><button type="button" data-sec="195" aria-label="Long Exposure, Mina’s desk, 03:15">03:15</button><button type="button" data-sec="202" aria-label="Long Exposure, Mina’s desk, 03:22">03:22</button><button type="button" data-sec="217" aria-label="Long Exposure, Mina’s desk, 03:37">03:37</button></div>
+</li>
+<li class="entry">
+ <div><h3>The video call</h3><span class="kind">Possible gap</span></div>
+ <p>The classroom looks sunny while the view behind Mina looks like evening. Every return to the call shows her holding the same greeting wave, even as she asks and answers questions.</p>
+ <div class="stamps"><button type="button" data-sec="222" aria-label="Long Exposure, The video call, 03:42">03:42</button><button type="button" data-sec="243" aria-label="Long Exposure, The video call, 04:03">04:03</button><button type="button" data-sec="254" aria-label="Long Exposure, The video call, 04:14">04:14</button></div>
+</li>
+<li class="entry">
+ <div><h3>Beach clothes</h3><span class="kind">Visual continuity</span></div>
+ <p>Mina gains a cream shoulder strap and two long red hat ribbons during the walk. Neither is visible in the final portrait.</p>
+ <div class="stamps"><button type="button" data-sec="275" aria-label="Long Exposure, Beach clothes, 04:35">04:35</button><button type="button" data-sec="279" aria-label="Long Exposure, Beach clothes, 04:39">04:39</button><button type="button" data-sec="291" aria-label="Long Exposure, Beach clothes, 04:51">04:51</button></div>
+</li>
+<li class="entry">
+ <div><h3>The cleanup photograph</h3><span class="kind">Possible gap</span></div>
+ <p>The view switches from behind to in front, yet Jun stays on the left and each bag changes hands. The two bags become one shared bag for the photograph.</p>
+ <div class="stamps"><button type="button" data-sec="275" aria-label="Long Exposure, The cleanup photograph, 04:35">04:35</button><button type="button" data-sec="279" aria-label="Long Exposure, The cleanup photograph, 04:39">04:39</button><button type="button" data-sec="291" aria-label="Long Exposure, The cleanup photograph, 04:51">04:51</button></div>
+</li>
+</ul>
+<p class="origin"><strong>About the adaptation</strong> The lost camera, the class’s search and the reunion come from published accounts. The lighthouse, hat, clownfish and the conversations are details added for the film.</p>
+</details>
+<details data-film="2" id="notes-superpose">
+<summary><span>03</span><b>Superpose</b><small>12 notes</small></summary>
+<ul class="note-list">
+<li class="entry">
+ <div><h3>Liv’s tote</h3><span class="kind">Visual continuity</span></div>
+ <p>The cream tote switches shoulders between the platform and the train door, then switches back inside the carriage.</p>
+ <div class="stamps"><button type="button" data-sec="11" aria-label="Superpose, Liv’s tote, 00:11">00:11</button><button type="button" data-sec="16" aria-label="Superpose, Liv’s tote, 00:16">00:16</button><button type="button" data-sec="26" aria-label="Superpose, Liv’s tote, 00:26">00:26</button></div>
+</li>
+<li class="entry">
+ <div><h3>Mae’s hair clips</h3><span class="kind">Visual continuity</span></div>
+ <p>The pair of short gold clips appears above Mae’s right ear at the window and above her left ear as she waves goodbye.</p>
+ <div class="stamps"><button type="button" data-sec="42" aria-label="Superpose, Mae’s hair clips, 00:42">00:42</button><button type="button" data-sec="47" aria-label="Superpose, Mae’s hair clips, 00:47">00:47</button></div>
+</li>
+<li class="entry">
+ <div><h3>Who orders the coffee?</h3><span class="kind">Text and picture</span></div>
+ <p>The balloon is labelled Liv, but its tail points towards Eli’s phone. Liv is already walking away through the open doors.</p>
+ <div class="stamps"><button type="button" data-sec="51" aria-label="Superpose, Who orders the coffee?, 00:51">00:51</button></div>
+</li>
+<li class="entry">
+ <div><h3>Moving towers</h3><span class="kind">Visual continuity</span></div>
+ <p>The two towers slide all the way across the view to hide the sun. The nearer rooftops, chimneys and three birds stay almost still.</p>
+ <div class="stamps"><button type="button" data-sec="63" aria-label="Superpose, Moving towers, 01:03">01:03</button><button type="button" data-sec="67" aria-label="Superpose, Moving towers, 01:07">01:07</button><button type="button" data-sec="71" aria-label="Superpose, Moving towers, 01:11">01:11</button></div>
+</li>
+<li class="entry">
+ <div><h3>At the café</h3><span class="kind">Possible gap</span></div>
+ <p>Ben is steaming milk behind the counter, then sitting next to Eli at the window, then back in exactly the same pose at the steam wand. The conversation continues across both jumps.</p>
+ <div class="stamps"><button type="button" data-sec="97" aria-label="Superpose, At the café, 01:37">01:37</button><button type="button" data-sec="116" aria-label="Superpose, At the café, 01:56">01:56</button><button type="button" data-sec="125" aria-label="Superpose, At the café, 02:05">02:05</button></div>
+</li>
+<li class="entry">
+ <div><h3>Eli’s earbud cable</h3><span class="kind">Visual continuity</span></div>
+ <p>Eli holds the white bud below his ear, but the wire appears to end at his earlobe. The next close-up shows a cable at his phone. It disappears in the wider view.</p>
+ <div class="stamps"><button type="button" data-sec="138" aria-label="Superpose, Eli’s earbud cable, 02:18">02:18</button><button type="button" data-sec="146" aria-label="Superpose, Eli’s earbud cable, 02:26">02:26</button><button type="button" data-sec="150" aria-label="Superpose, Eli’s earbud cable, 02:30">02:30</button></div>
+</li>
+<li class="entry">
+ <div><h3>The missed chance</h3><span class="kind">Text and picture</span></div>
+ <p>Eli is already holding the earbud when he rehearses his opening line. The caption about reaching for it comes later, over a picture of his lowered phone.</p>
+ <div class="stamps"><button type="button" data-sec="138" aria-label="Superpose, The missed chance, 02:18">02:18</button><button type="button" data-sec="146" aria-label="Superpose, The missed chance, 02:26">02:26</button></div>
+</li>
+<li class="entry">
+ <div><h3>Coffee on the bridge</h3><span class="kind">Possible gap</span></div>
+ <p>Both friends carry cups as they walk. At the rail only Mae’s is visible. Liv’s bag also changes shoulders between the front and back views.</p>
+ <div class="stamps"><button type="button" data-sec="164" aria-label="Superpose, Coffee on the bridge, 02:44">02:44</button><button type="button" data-sec="172" aria-label="Superpose, Coffee on the bridge, 02:52">02:52</button><button type="button" data-sec="191" aria-label="Superpose, Coffee on the bridge, 03:11">03:11</button></div>
+</li>
+<li class="entry">
+ <div><h3>During the conversation</h3><span class="kind">Visual continuity</span></div>
+ <p>Eli’s right earbud is in his ear, in his hand, back in his ear and back in his hand. The two alternating paintings repeat with each line.</p>
+ <div class="stamps"><button type="button" data-sec="223" aria-label="Superpose, During the conversation, 03:43">03:43</button><button type="button" data-sec="228" aria-label="Superpose, During the conversation, 03:48">03:48</button><button type="button" data-sec="233" aria-label="Superpose, During the conversation, 03:53">03:53</button><button type="button" data-sec="237" aria-label="Superpose, During the conversation, 03:57">03:57</button></div>
+</li>
+<li class="entry">
+ <div><h3>The second sunrise</h3><span class="kind">Text and picture</span></div>
+ <p>Mae points out two tall towers. The next view changes the skyline and already shows the sun while she asks Eli to wait for it.</p>
+ <div class="stamps"><button type="button" data-sec="241" aria-label="Superpose, The second sunrise, 04:01">04:01</button><button type="button" data-sec="249" aria-label="Superpose, The second sunrise, 04:09">04:09</button><button type="button" data-sec="252" aria-label="Superpose, The second sunrise, 04:12">04:12</button></div>
+</li>
+<li class="entry">
+ <div><h3>Leaving the train</h3><span class="kind">Possible gap</span></div>
+ <p>Rain covers the window. The next view has bright sun on the wet platform and Eli’s earbud is back in place. The change happens between shots.</p>
+ <div class="stamps"><button type="button" data-sec="260" aria-label="Superpose, Leaving the train, 04:20">04:20</button><button type="button" data-sec="264" aria-label="Superpose, Leaving the train, 04:24">04:24</button></div>
+</li>
+<li class="entry">
+ <div><h3>The platform</h3><span class="kind">Visual continuity</span></div>
+ <p>Mae and Eli walk alongside the train, stop facing each other by the stairs and then return to the earlier walking pose with the same people behind them.</p>
+ <div class="stamps"><button type="button" data-sec="264" aria-label="Superpose, The platform, 04:24">04:24</button><button type="button" data-sec="273" aria-label="Superpose, The platform, 04:33">04:33</button><button type="button" data-sec="279" aria-label="Superpose, The platform, 04:39">04:39</button></div>
+</li>
+</ul>
+<p class="origin"><strong>About the adaptation</strong> The missed glances and reflections come from the short story. The wager, the two sunrises and the conversation after the missed stop belong to this adaptation.</p>
+</details>
+<details data-film="3" id="notes-a-perfect-fit">
+<summary><span>04</span><b>A Perfect Fit</b><small>12 notes</small></summary>
+<ul class="note-list">
+<li class="entry">
+ <div><h3>Taking off the ring</h3><span class="kind">Text and picture</span></div>
+ <p>No band is visible on Mum’s hands as she starts baking. A ring is still on her hand when the caption says she took it off. It reaches the worktop in the following shot.</p>
+ <div class="stamps"><button type="button" data-sec="11" aria-label="A Perfect Fit, Taking off the ring, 00:11">00:11</button><button type="button" data-sec="23" aria-label="A Perfect Fit, Taking off the ring, 00:23">00:23</button><button type="button" data-sec="27" aria-label="A Perfect Fit, Taking off the ring, 00:27">00:27</button></div>
+</li>
+<li class="entry">
+ <div><h3>Nell’s star</h3><span class="kind">Text and picture</span></div>
+ <p>Mum counts four points. The biscuit on the spatula has five, and the trays include six-pointed stars. It is hard to pick out Nell’s special biscuit by its shape.</p>
+ <div class="stamps"><button type="button" data-sec="15" aria-label="A Perfect Fit, Nell’s star, 00:15">00:15</button><button type="button" data-sec="40" aria-label="A Perfect Fit, Nell’s star, 00:40">00:40</button><button type="button" data-sec="86" aria-label="A Perfect Fit, Nell’s star, 01:26">01:26</button></div>
+</li>
+<li class="entry">
+ <div><h3>Dad’s trip outside</h3><span class="kind">Possible gap</span></div>
+ <p>Dad comes in from the snow carrying firewood. Soon afterwards he says nobody has been out. He may mean only since the kitchen was cleared.</p>
+ <div class="stamps"><button type="button" data-sec="45" aria-label="A Perfect Fit, Dad’s trip outside, 00:45">00:45</button><button type="button" data-sec="65" aria-label="A Perfect Fit, Dad’s trip outside, 01:05">01:05</button></div>
+</li>
+<li class="entry">
+ <div><h3>Tidying up</h3><span class="kind">Text and picture</span></div>
+ <p>The kitchen is described as clean while the worktop still holds flour, biscuits and the cutter. The drawer is described as emptied while Mum is still rummaging in it.</p>
+ <div class="stamps"><button type="button" data-sec="52" aria-label="A Perfect Fit, Tidying up, 00:52">00:52</button><button type="button" data-sec="65" aria-label="A Perfect Fit, Tidying up, 01:05">01:05</button><button type="button" data-sec="74" aria-label="A Perfect Fit, Tidying up, 01:14">01:14</button></div>
+</li>
+<li class="entry">
+ <div><h3>Where to leave the ring</h3><span class="kind">Possible gap</span></div>
+ <p>Nell remembers Mum telling her to leave the ring there. Earlier, Nell suggested a saucer and Mum said she would see it when washing up. Neither explicitly agreed who would move it.</p>
+ <div class="stamps"><button type="button" data-sec="31" aria-label="A Perfect Fit, Where to leave the ring, 00:31">00:31</button><button type="button" data-sec="36" aria-label="A Perfect Fit, Where to leave the ring, 00:36">00:36</button><button type="button" data-sec="60" aria-label="A Perfect Fit, Where to leave the ring, 01:00">01:00</button></div>
+</li>
+<li class="entry">
+ <div><h3>The broken biscuit</h3><span class="kind">Visual continuity</span></div>
+ <p>Nell holds one piece. The other hangs in mid-air between her hand and Mum’s arm. The loose piece appears to have three points as Nell offers a two-point half.</p>
+ <div class="stamps"><button type="button" data-sec="127" aria-label="A Perfect Fit, The broken biscuit, 02:07">02:07</button><button type="button" data-sec="135" aria-label="A Perfect Fit, The broken biscuit, 02:15">02:15</button></div>
+</li>
+<li class="entry">
+ <div><h3>The floorboards</h3><span class="kind">Visual continuity</span></div>
+ <p>Mum kneels over the exposed floorboards in a blue shirt and trousers. A cream apron appears when she picks up the spoon.</p>
+ <div class="stamps"><button type="button" data-sec="149" aria-label="A Perfect Fit, The floorboards, 02:29">02:29</button><button type="button" data-sec="154" aria-label="A Perfect Fit, The floorboards, 02:34">02:34</button></div>
+</li>
+<li class="entry">
+ <div><h3>The glint</h3><span class="kind">Possible gap</span></div>
+ <p>The silver band is already plainly visible around the carrot while Mum considers throwing it away, before the caption draws attention to the glint.</p>
+ <div class="stamps"><button type="button" data-sec="212" aria-label="A Perfect Fit, The glint, 03:32">03:32</button><button type="button" data-sec="217" aria-label="A Perfect Fit, The glint, 03:37">03:37</button></div>
+</li>
+<li class="entry">
+ <div><h3>Under the apple tree</h3><span class="kind">Visual continuity</span></div>
+ <p>Nell leans in to inspect what looks like an empty palm. In the next view the carrot and ring fill the palm, and Nell is out of the picture.</p>
+ <div class="stamps"><button type="button" data-sec="228" aria-label="A Perfect Fit, Under the apple tree, 03:48">03:48</button><button type="button" data-sec="233" aria-label="A Perfect Fit, Under the apple tree, 03:53">03:53</button><button type="button" data-sec="237" aria-label="A Perfect Fit, Under the apple tree, 03:57">03:57</button></div>
+</li>
+<li class="entry">
+ <div><h3>The carrot’s size</h3><span class="kind">Visual continuity</span></div>
+ <p>The carrot fits inside Mum’s palm. At the sink it looks much longer and thicker relative to the ring, and its leaves have grown longer too.</p>
+ <div class="stamps"><button type="button" data-sec="237" aria-label="A Perfect Fit, The carrot’s size, 03:57">03:57</button><button type="button" data-sec="251" aria-label="A Perfect Fit, The carrot’s size, 04:11">04:11</button></div>
+</li>
+<li class="entry">
+ <div><h3>Off and on again</h3><span class="kind">Visual continuity</span></div>
+ <p>Mum holds the ring on its own. The wider sink view puts the band back on the carrot. It returns there again after she tries it on.</p>
+ <div class="stamps"><button type="button" data-sec="255" aria-label="A Perfect Fit, Off and on again, 04:15">04:15</button><button type="button" data-sec="259" aria-label="A Perfect Fit, Off and on again, 04:19">04:19</button><button type="button" data-sec="264" aria-label="A Perfect Fit, Off and on again, 04:24">04:24</button><button type="button" data-sec="273" aria-label="A Perfect Fit, Off and on again, 04:33">04:33</button></div>
+</li>
+<li class="entry">
+ <div><h3>The saucer</h3><span class="kind">Visual continuity</span></div>
+ <p>The star cutter and saucer sit in Christmas greenery. In the final shot an autumn window replaces the greenery and the saucer’s blue flower shifts from the centre to the rim.</p>
+ <div class="stamps"><button type="button" data-sec="278" aria-label="A Perfect Fit, The saucer, 04:38">04:38</button><button type="button" data-sec="286" aria-label="A Perfect Fit, The saucer, 04:46">04:46</button><button type="button" data-sec="291" aria-label="A Perfect Fit, The saucer, 04:51">04:51</button></div>
+</li>
+</ul>
+<p class="origin"><strong>About the adaptation</strong> The family’s search and the ring around a carrot come from a Swedish news report. The star and saucer were added for this film. How the ring reached the garden remains unknown.</p>
+</details>
+<details data-film="4" id="notes-drift">
+<summary><span>05</span><b>Drift</b><small>12 notes</small></summary>
+<ul class="note-list">
+<li class="entry">
+ <div><h3>Balloon count</h3><span class="kind">Visual continuity</span></div>
+ <p>A cluster of red balloons hangs by the workshop. Mara ties three to the bowl. Only two strings rise from the knot in close-up, then three are visible at lift-off.</p>
+ <div class="stamps"><button type="button" data-sec="6" aria-label="Drift, Balloon count, 00:06">00:06</button><button type="button" data-sec="42" aria-label="Drift, Balloon count, 00:42">00:42</button><button type="button" data-sec="51" aria-label="Drift, Balloon count, 00:51">00:51</button><button type="button" data-sec="60" aria-label="Drift, Balloon count, 01:00">01:00</button></div>
+</li>
+<li class="entry">
+ <div><h3>The flashlight</h3><span class="kind">Possible gap</span></div>
+ <p>Luca holds the light to the right of the bowl. Mara has it for the signal, then Luca holds it again in the original pose. Fig returns to the same spot despite Luca describing him moving.</p>
+ <div class="stamps"><button type="button" data-sec="28" aria-label="Drift, The flashlight, 00:28">00:28</button><button type="button" data-sec="32" aria-label="Drift, The flashlight, 00:32">00:32</button><button type="button" data-sec="37" aria-label="Drift, The flashlight, 00:37">00:37</button></div>
+</li>
+<li class="entry">
+ <div><h3>The table tether</h3><span class="kind">Possible gap</span></div>
+ <p>The cord ends at a curved brass hook without a visible knot there. The loop Fig pulls is up at the rim of the bowl. The cord left on the table looks frayed.</p>
+ <div class="stamps"><button type="button" data-sec="51" aria-label="Drift, The table tether, 00:51">00:51</button><button type="button" data-sec="60" aria-label="Drift, The table tether, 01:00">01:00</button></div>
+</li>
+<li class="entry">
+ <div><h3>Light in the harbour</h3><span class="kind">Visual continuity</span></div>
+ <p>The harbour is in bright daylight as Luca uses binoculars. The sun is low and orange when Mara climbs aboard. The workshop window then shows blue daylight again.</p>
+ <div class="stamps"><button type="button" data-sec="76" aria-label="Drift, Light in the harbour, 01:16">01:16</button><button type="button" data-sec="81" aria-label="Drift, Light in the harbour, 01:21">01:21</button><button type="button" data-sec="85" aria-label="Drift, Light in the harbour, 01:25">01:25</button></div>
+</li>
+<li class="entry">
+ <div><h3>The bowl underwater</h3><span class="kind">Visual continuity</span></div>
+ <p>Strings are attached as the bowl tips over. The submerged bowl has a bare rim, then the strings and a piece of red balloon reappear on the seabed.</p>
+ <div class="stamps"><button type="button" data-sec="104" aria-label="Drift, The bowl underwater, 01:44">01:44</button><button type="button" data-sec="108" aria-label="Drift, The bowl underwater, 01:48">01:48</button><button type="button" data-sec="135" aria-label="Drift, The bowl underwater, 02:15">02:15</button></div>
+</li>
+<li class="entry">
+ <div><h3>The balloon scrap</h3><span class="kind">Visual continuity</span></div>
+ <p>The red fragment lies at the knot on the rim. In close-up the fragment is partway along the cord, with bare string between it and the knot.</p>
+ <div class="stamps"><button type="button" data-sec="135" aria-label="Drift, The balloon scrap, 02:15">02:15</button><button type="button" data-sec="142" aria-label="Drift, The balloon scrap, 02:22">02:22</button></div>
+</li>
+<li class="entry">
+ <div><h3>The current</h3><span class="kind">Possible gap</span></div>
+ <p>The string already stretches to the left when Mara finds the bowl. After she says nothing is moving, the film repeats the same view to show how she works out the direction.</p>
+ <div class="stamps"><button type="button" data-sec="142" aria-label="Drift, The current, 02:22">02:22</button><button type="button" data-sec="150" aria-label="Drift, The current, 02:30">02:30</button><button type="button" data-sec="159" aria-label="Drift, The current, 02:39">02:39</button></div>
+</li>
+<li class="entry">
+ <div><h3>The octopus</h3><span class="kind">Text and picture</span></div>
+ <p>A tentacle grips the shell. When the caption describes the octopus tugging, the two are separated by a strip of sand. The tentacle is back on the shell after the flashes.</p>
+ <div class="stamps"><button type="button" data-sec="199" aria-label="Drift, The octopus, 03:19">03:19</button><button type="button" data-sec="217" aria-label="Drift, The octopus, 03:37">03:37</button><button type="button" data-sec="243" aria-label="Drift, The octopus, 04:03">04:03</button></div>
+</li>
+<li class="entry">
+ <div><h3>The instruments</h3><span class="kind">Visual continuity</span></div>
+ <p>The largest gauge sits to the right of two small dials in the wide view. In the close-up it sits between them, and the levers are closer together.</p>
+ <div class="stamps"><button type="button" data-sec="217" aria-label="Drift, The instruments, 03:37">03:37</button><button type="button" data-sec="226" aria-label="Drift, The instruments, 03:46">03:46</button></div>
+</li>
+<li class="entry">
+ <div><h3>The signal</h3><span class="kind">Possible gap</span></div>
+ <p>Mara’s finger is already on the bright button while she asks how to call Fig. Luca suggests the headlight in the next line.</p>
+ <div class="stamps"><button type="button" data-sec="226" aria-label="Drift, The signal, 03:46">03:46</button><button type="button" data-sec="230" aria-label="Drift, The signal, 03:50">03:50</button></div>
+</li>
+<li class="entry">
+ <div><h3>The headlight</h3><span class="kind">Text and picture</span></div>
+ <p>A single lamp shines from the front of the dome. When Mara says Fig is trying to eat it, there is a gap between him and the bare nose. Two lamps are visible back at the dock.</p>
+ <div class="stamps"><button type="button" data-sec="235" aria-label="Drift, The headlight, 03:55">03:55</button><button type="button" data-sec="260" aria-label="Drift, The headlight, 04:20">04:20</button><button type="button" data-sec="265" aria-label="Drift, The headlight, 04:25">04:25</button></div>
+</li>
+<li class="entry">
+ <div><h3>Getting Fig home</h3><span class="kind">Possible gap</span></div>
+ <p>Luca reaches out with a net. The catch happens off screen and Fig is suddenly in a rectangular tank. A round bowl replaces it the next morning and gains a lid for the dive.</p>
+ <div class="stamps"><button type="button" data-sec="265" aria-label="Drift, Getting Fig home, 04:25">04:25</button><button type="button" data-sec="269" aria-label="Drift, Getting Fig home, 04:29">04:29</button><button type="button" data-sec="278" aria-label="Drift, Getting Fig home, 04:38">04:38</button><button type="button" data-sec="287" aria-label="Drift, Getting Fig home, 04:47">04:47</button></div>
+</li>
+</ul>
+<p class="origin"><strong>About the adaptation</strong> Fig’s balloon flight and underwater adventure come from a wordless picture book. The radio calls, flashlight signal and passenger seat were added for the film.</p>
+</details>
+</section>
 <footer id="credits"><h2>Sources and credits</h2>
 <p>The paintings were made with the built-in GPT image tool. All dialogue was written for these films. <i>Checking Out</i>, <i>A Perfect Fit</i> and <i>Long Exposure</i> dramatise reported events. The on-screen conversations are fictional.</p><p><i>Checking Out</i> draws on reports by <a target="_blank" rel="noreferrer" href="https://www.digitaltrends.com/home/roomba-fails-in-bold-attempt-at-great-escape-from-hotel/">Trevor Mogg</a> and <a target="_blank" rel="noreferrer" href="https://www.the-independent.com/news/uk/home-news/robot-vacuum-cleaner-travelodge-cambridge-b1998641.html">Zoe Tidman</a>. <i>Long Exposure</i> draws on reporting from <a target="_blank" rel="noreferrer" href="https://www.cna.com.tw/news/firstnews/201803270363.aspx">Central News Agency</a>, <a target="_blank" rel="noreferrer" href="https://www.nippon.com/en/articles/-/15806">Nippon.com</a> and the <a target="_blank" rel="noreferrer" href="https://www.taipeitimes.com/News/taiwan/archives/2018/04/28/2003692147">Taipei Times</a>. <i>A Perfect Fit</i> draws on <a target="_blank" rel="noreferrer" href="https://www.thelocal.se/20111230/38248">Jenny Sundelin’s report for The Local</a>.</p>
 <p><i>Superpose</i> adapts <a target="_blank" rel="noreferrer" href="https://shorts.quantumlah.org/entry/superpose/">Yuen Xiang Hao’s story</a> with new characters, scenes, dialogue and paintings. Story and adaptation under <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
@@ -56,6 +456,7 @@ films.forEach((f,i)=>{
  b.onclick=()=>loadFilm(i,true);queue.append(b);
 });
 function loadFilm(i,play){
+ closeNote();screenEl.preload='none';
  el('start').hidden=false;el('notice').hidden=true;selected=i;const f=films[i];active=-1;screenEl.pause();screenEl.poster='Images/'+f.id+'.jpg';screenEl.src='video/'+f.id+'.mp4';
  el('title').textContent=f.title;el('deck').textContent=f.deck;el('count').textContent='Film '+(i+1)+' of '+films.length+'  ·  05:00';
 
@@ -115,6 +516,66 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();togglePlay()}
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();screenEl.currentTime=Math.min(300,Math.max(0,screenEl.currentTime+(e.key==='ArrowRight'?5:-5)))}
 });
+// Keep a comparison paused so both illustrations can be inspected at the same size.
+const inspection=el('inspection'),compare=el('compare'),notes=el('notes');
+let pendingFrame=null,returnButton=null;
+function closeNote(){
+ pendingFrame=null;
+ inspection.hidden=true;
+}
+function seekToNote(seconds){
+ screenEl.pause();
+ el('start').hidden=true;
+ pendingFrame=seconds;
+ if(screenEl.readyState>=1){
+  screenEl.currentTime=seconds;
+  pendingFrame=null;
+ }else{
+  screenEl.preload='auto';
+  screenEl.load();
+ }
+ for(const button of compare.children)button.setAttribute('aria-pressed',String(+button.dataset.sec===seconds));
+}
+screenEl.addEventListener('loadedmetadata',()=>{
+ if(pendingFrame!==null){
+  screenEl.currentTime=pendingFrame;
+  pendingFrame=null;
+ }
+});
+screenEl.addEventListener('play',closeNote);
+screenEl.addEventListener('seeking',()=>{
+ for(const button of compare.children)button.setAttribute('aria-pressed',String(Math.abs(+button.dataset.sec-screenEl.currentTime)<.05));
+});
+notes.addEventListener('click',event=>{
+ const b=event.target.closest('button[data-sec]');
+ if(!b)return;
+ const entry=b.closest('.entry'),i=Number(b.closest('details').dataset.film);
+ if(i!==selected||screenEl.error)loadFilm(i,false);
+ returnButton=b;
+ el('inspection-title').textContent=films[i].title+' · '+entry.querySelector('h3').textContent;
+ el('inspection-text').textContent=entry.querySelector('p').textContent;
+ compare.replaceChildren();
+ let current;
+ for(const stamp of b.parentElement.children){
+  const jump=stamp.cloneNode(true);
+  jump.onclick=()=>seekToNote(+jump.dataset.sec);
+  compare.append(jump);
+  if(stamp===b)current=jump;
+ }
+ inspection.hidden=false;
+ seekToNote(+b.dataset.sec);
+ current.focus({preventScroll:true});
+ player.scrollIntoView({block:'start'});
+});
+el('return-note').onclick=()=>{
+ if(!returnButton)return;
+ const entry=returnButton.closest('.entry');
+ entry.closest('details').open=true;
+ returnButton.focus({preventScroll:true});
+ entry.scrollIntoView({block:'center'});
+ closeNote();
+};
+
 loadFilm(0,false);
 screenEl.controls=false;el('controls').hidden=false;
 </script></body></html>
